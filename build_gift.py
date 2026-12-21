@@ -18,12 +18,24 @@
   → 배포 후 주소: https://daonlabgift.github.io/g/{slug}/
 
 카톡 미리보기 모드 (--og-mode):
-  names       🎂 {to}님 생일 축하해요! {from}님이 보낸 선물상자
+  names       🎂 {to}님 생일 축하해요! {from}님이 보낸 선물상자 (테마별 문구는 --theme 참고)
   private     🎁 도착한 선물이 있어요! · {from}님이 보낸 깜짝 선물상자
   anonymous   🎁 도착한 선물이 있어요!
   ※ 어느 모드든 페이지를 열면 카드 안에는 받는 분·보내는 분 이름이 그대로 나옵니다.
     (비공개 모드는 '카톡 미리보기'에서만 이름을 숨기는 선택입니다.)
   ※ --og-mode names 는 --to(받는 분)가 꼭 있어야 합니다.
+
+테마 (--theme · 기본 birthday):
+  birthday  생일 축하            (hbd/dao_before.png · dao_after.png)
+  thanks    감사·응원             assets/thanks_{before,after}.png
+  newyear   새해·설날             assets/newyear_{before,after}.png
+  love      사랑·기념일           assets/love_{before,after}.png
+  xmas      크리스마스·연말        assets/xmas_{before,after}.png
+  pass      졸업·입학·합격         assets/pass_{before,after}.png
+  sweet     발렌타인·화이트데이    assets/sweet_{before,after}.png
+  luxury    심플·고급             assets/luxury_{before,after}.png
+  party     파스텔 풍선 파티       assets/party_{before,after}.png
+  ※ 테마를 바꾸면 열기 전/열린 후 이미지와 og:image, 기본 제목·날짜 태그가 테마에 맞게 바뀝니다.
 
 생략했을 때의 기본값:
   --from      다온랩
@@ -71,6 +83,122 @@ DEFAULT_FROM = "다온랩"
 DEFAULT_TITLE = "🎂 생일 축하해요! ✨"
 DEFAULT_GIFT_TAIL = "님이 준비한 깜짝 선물을 함께 보냈어요! 확인해 주세요"
 DEFAULT_DESC = "선물상자를 콕 눌러 다오가 준비한 선물을 열어보세요 🎁"
+DEFAULT_MSG = (
+    "{sender}님이 정성껏 준비한 깜짝 선물이에요.\n"
+    "작은 선물이지만 마음 담아 보내드립니다.\n"
+    "다가오는 2027년 새로운 한 해도 건강하시고\n"
+    "좋은 일만 가득하시길 응원할게요!"
+)
+
+# ─────────────────────────── 테마 카탈로그 ───────────────────────────
+# before/after: 저장소(PAGES_DIR) 기준 상대 경로 · og_image: 카톡 미리보기 절대 주소
+# size: og:image:width/height 메타용 열기 전 이미지 픽셀 크기
+THEMES = {
+    "birthday": dict(
+        label="생일 축하", date_tag="2026 · HAPPY BIRTHDAY",
+        before="hbd/dao_before.png", after="hbd/dao_after.png",
+        og_image=f"{SITE}/hbd/dao_before.png", size=(459, 760),
+        names_og="🎂 {to}님 생일 축하해요! {sender}님이 보낸 선물상자",
+        default_title="🎂 생일 축하해요! ✨", default_msg=DEFAULT_MSG,
+    ),
+    "thanks": dict(
+        label="감사·응원", date_tag="THANK YOU · 감사",
+        before="assets/thanks_before.png", after="assets/thanks_after.png",
+        og_image=f"{SITE}/assets/thanks_before.png", size=(628, 760),
+        names_og="🌿 {to}님, 정말 감사합니다! {sender}님이 보낸 선물상자",
+        default_title="🌿 정말 감사합니다",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 감사 선물이에요.\n"
+            "작은 선물이지만 마음 담아 보내드립니다.\n"
+            "따뜻한 한 해 보내시길 바랄게요!"
+        ),
+    ),
+    "newyear": dict(
+        label="새해·설날", date_tag="2027 · 정미년 새해",
+        before="assets/newyear_before.png", after="assets/newyear_after.png",
+        og_image=f"{SITE}/assets/newyear_before.png", size=(610, 760),
+        names_og="🎍 {to}님, 새해 복 많이 받으세요! {sender}님이 보낸 선물상자",
+        default_title="🎍 새해 복 많이 받으세요",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 새해 선물이에요.\n"
+            "새해에는 건강하고 복된 일만 가득하시길 바랍니다.\n"
+            "2027 정미년 한 해도 다오가 함께할게요!"
+        ),
+    ),
+    "love": dict(
+        label="사랑·기념일", date_tag="ANNIVERSARY · 사랑",
+        before="assets/love_before.png", after="assets/love_after.png",
+        og_image=f"{SITE}/assets/love_before.png", size=(479, 760),
+        names_og="💗 {to}님, 사랑해요! {sender}님이 보낸 선물상자",
+        default_title="💌 사랑합니다",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 사랑의 선물이에요.\n"
+            "작은 선물이지만 마음 담아 보내드립니다.\n"
+            "함께하는 모든 날이 행복하시길 바랄게요!"
+        ),
+    ),
+    "xmas": dict(
+        label="크리스마스·연말", date_tag="2026 · MERRY CHRISTMAS",
+        before="assets/xmas_before.png", after="assets/xmas_after.png",
+        og_image=f"{SITE}/assets/xmas_before.png", size=(1024, 1024),
+        names_og="🎄 {to}님, 메리 크리스마스! {sender}님이 보낸 선물상자",
+        default_title="🎄 메리 크리스마스",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 크리스마스 선물이에요.\n"
+            "작은 선물이지만 마음 담아 보내드립니다.\n"
+            "따뜻한 연말 보내시고, 새해에는 좋은 일만 가득하시길!"
+        ),
+    ),
+    "pass": dict(
+        label="졸업·입학·합격", date_tag="CONGRATS · 합격·졸업",
+        before="assets/pass_before.png", after="assets/pass_after.png",
+        og_image=f"{SITE}/assets/pass_before.png", size=(1024, 1024),
+        names_og="🎓 {to}님, 합격·졸업 축하해요! {sender}님이 보낸 선물상자",
+        default_title="🎓 합격·졸업을 진심으로 축하해요",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 축하 선물이에요.\n"
+            "그동안 정말 고생 많았어요.\n"
+            "새로운 출발을 진심으로 응원할게요!"
+        ),
+    ),
+    "sweet": dict(
+        label="발렌타인·화이트데이", date_tag="SWEET DAY · 달콤한 선물",
+        before="assets/sweet_before.png", after="assets/sweet_after.png",
+        og_image=f"{SITE}/assets/sweet_before.png", size=(1024, 1024),
+        names_og="🍫 {to}님, 달콤한 선물이 도착했어요! {sender}님이 보낸 선물상자",
+        default_title="🍫 달콤한 하루 보내세요",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 달콤한 선물이에요.\n"
+            "초콜릿처럼 달콤한 마음만 가득 담았어요.\n"
+            "오늘 하루도 기분 좋은 일만 가득하길!"
+        ),
+    ),
+    "luxury": dict(
+        label="심플·고급", date_tag="PREMIUM GIFT · 특별한 선물",
+        before="assets/luxury_before.png", after="assets/luxury_after.png",
+        og_image=f"{SITE}/assets/luxury_before.png", size=(1024, 1024),
+        names_og="✨ {to}님께 특별한 선물이 도착했어요 · {sender}님이 보낸 선물상자",
+        default_title="✨ 당신께 드리는 특별한 선물",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 특별한 선물이에요.\n"
+            "언제나 감사한 마음을 담아 보내드립니다.\n"
+            "좋은 일만 가득하시길 바랍니다."
+        ),
+    ),
+    "party": dict(
+        label="파스텔 풍선 파티", date_tag="PARTY · 생일 축하",
+        before="assets/party_before.png", after="assets/party_after.png",
+        og_image=f"{SITE}/assets/party_before.png", size=(1024, 1024),
+        names_og="🎉 {to}님, 생일 파티 시작! {sender}님이 보낸 선물상자",
+        default_title="🎉 생일 파티 시작!",
+        default_msg=(
+            "{sender}님이 정성껏 준비한 파티 선물이에요.\n"
+            "오늘은 주인공의 날!\n"
+            "신나는 생일 보내고 좋은 일만 가득하길 바랄게요!"
+        ),
+    ),
+}
+THEME_NAMES = tuple(THEMES.keys())
 
 MAX_TO = 24
 MAX_FROM = 24
@@ -108,9 +236,11 @@ def clean_message(value: str | None) -> str:
 
 # ─────────────────────────── OG 제목 ───────────────────────────
 
-def build_og_title(mode: str, to: str, sender: str) -> str:
+def build_og_title(mode: str, to: str, sender: str, theme: str = "birthday") -> str:
+    if theme not in THEMES:
+        raise ValueError(f"알 수 없는 --theme: {theme} (가능한 값: {', '.join(THEME_NAMES)})")
     if mode == "names":
-        return f"🎂 {to}님 생일 축하해요! {sender}님이 보낸 선물상자"
+        return THEMES[theme]["names_og"].format(to=to, sender=sender)
     if mode == "private":
         return f"🎁 도착한 선물이 있어요! · {sender}님이 보낸 깜짝 선물상자"
     if mode == "anonymous":
@@ -173,6 +303,7 @@ def render_page(
     message: str = "",
     gift: str | None = None,
     og_mode: str = "names",
+    theme: str = "birthday",
     template_html: str | None = None,
 ) -> str:
     """주문 1건의 HTML 전체를 만들어 반환한다."""
@@ -180,6 +311,9 @@ def render_page(
         raise ValueError("slug 는 소문자 영문 + 숫자 3~32자만 쓸 수 있습니다 (예: k8m2p7)")
     if og_mode not in OG_MODES:
         raise ValueError(f"알 수 없는 --og-mode: {og_mode} (가능한 값: {', '.join(OG_MODES)})")
+    if theme not in THEMES:
+        raise ValueError(f"알 수 없는 --theme: {theme} (가능한 값: {', '.join(THEME_NAMES)})")
+    th = THEMES[theme]
 
     to = clean_line(to, MAX_TO, "받는 분(--to)")
     sender = clean_line(sender, MAX_FROM, "보내는 분(--from)") or DEFAULT_FROM
@@ -192,18 +326,11 @@ def render_page(
         raise ValueError("이름 비공개형(--og-mode private)은 --from(보내는 분)이 필요합니다.")
 
     title = clean_line(title, MAX_TITLE, "제목(--title)")
-    title = title.replace("{to}", to) if title else DEFAULT_TITLE
-    if to and not title:
-        title = f"🎂 {to}님, 생일 축하해요! ✨"
+    title = title.replace("{to}", to) if title else th["default_title"]
 
     message = clean_message(message)
     if not message:
-        message = (
-            f"{sender}님이 정성껏 준비한 깜짝 선물이에요.\n"
-            "작은 선물이지만 마음 담아 보내드립니다.\n"
-            "다가오는 2027년 새로운 한 해도 건강하시고\n"
-            "좋은 일만 가득하시길 응원할게요!"
-        )
+        message = th["default_msg"].format(sender=sender)
 
     # gift: None → 기본 문구 / "" → 박스 숨김 / 텍스트 → 그 문구
     if gift is None:
@@ -213,7 +340,7 @@ def render_page(
 
     sender_line = sender if sender.endswith(("드림", "올림", "씀")) else f"{sender} 드림"
 
-    og_title = build_og_title(og_mode, to, sender)
+    og_title = build_og_title(og_mode, to, sender, theme)
     description = build_description(og_mode, to, sender)
     page_url = f"{SITE}/g/{slug}/"
 
@@ -223,8 +350,8 @@ def render_page(
     # 1) 헤더 주석
     new_comment = (
         "<!--\n"
-        f"  다온랩 맞춤 선물상자 — 주문별 전용 페이지 (주문 코드: {slug} · 미리보기 모드: {og_mode})\n"
-        "  · 공용 일러스트: ../../hbd/dao_before.png (열기 전 다오) · ../../hbd/dao_after.png (열린 상자 속 다오)\n"
+        f"  다온랩 맞춤 선물상자 — 주문별 전용 페이지 (주문 코드: {slug} · 미리보기 모드: {og_mode} · 테마: {theme})\n"
+        f"  · 공용 일러스트: ../../{th['before']} (열기 전) · ../../{th['after']} (열린 후)\n"
         "  · 카톡 미리보기 제목은 og:title / twitter:title 에 들어 있습니다. 검색엔진 노출은 noindex.\n"
         "  · 이 파일은 build_gift.py 로 생성된 주문 페이지입니다. 직접 고치지 마세요.\n"
         "-->"
@@ -281,17 +408,54 @@ def render_page(
         f'<meta name="twitter:description" content="{esc(description)}">',
         "twitter:description",
     )
+    # 테마별 og:image · 크기 · twitter:image (열기 전 이미지)
+    out = _sub1(
+        out,
+        '<meta property="og:image" content="https://daonlabgift.github.io/hbd/dao_before.png">',
+        f'<meta property="og:image" content="{esc(th["og_image"])}">',
+        "og:image",
+    )
+    out = _sub1(
+        out,
+        '<meta property="og:image:width" content="459">',
+        f'<meta property="og:image:width" content="{th["size"][0]}">',
+        "og:image:width",
+    )
+    out = _sub1(
+        out,
+        '<meta property="og:image:height" content="760">',
+        f'<meta property="og:image:height" content="{th["size"][1]}">',
+        "og:image:height",
+    )
+    out = _sub1(
+        out,
+        '<meta name="twitter:image" content="https://daonlabgift.github.io/hbd/dao_before.png">',
+        f'<meta name="twitter:image" content="{esc(th["og_image"])}">',
+        "twitter:image",
+    )
 
     # 3) CSS — 받는 분 이름(To.) 손글씨 스타일 추가
     out = _sub1(out, ".title {\n  margin: 12px 0 12px;", TO_LINE_CSS + "\n  margin: 12px 0 12px;", "title CSS")
 
-    # 4) 카드 — 받는 분(To.) + 큰 제목
+    # 4) 카드 — 받는 분(To.) + 큰 제목 · 테마별 날짜 태그/라벨
     to_line = f'      <p class="to-line">To. {esc(to)}님</p>\n' if to else ""
     out = _sub1(
         out,
         '      <h1 class="title">🎂 생일 축하해요! ✨</h1>',
         f'{to_line}      <h1 class="title">{esc(title)}</h1>',
         "카드 제목",
+    )
+    out = _sub1(
+        out,
+        '    <span class="date-tag">2026 · HAPPY BIRTHDAY</span>',
+        f'    <span class="date-tag">{esc(th["date_tag"])}</span>',
+        "날짜 태그",
+    )
+    out = _sub1(
+        out,
+        'aria-label="생일 축하 카드"',
+        f'aria-label="{esc(th["label"])} 카드"',
+        "카드 라벨",
     )
 
     # 5) 편지 본문
@@ -322,17 +486,18 @@ def render_page(
         "보내는 분 서명",
     )
 
-    # 8) 이미지 — 공용 일러스트 상대경로(../../hbd/)
+    # 8) 이미지 — 테마별 공용 일러스트 상대경로 (g/{slug}/ 에서 ../../)
+    before_rel, after_rel = f"../../{th['before']}", f"../../{th['after']}"
     out = _sub1(
         out,
         '<img class="hero-art" src="dao_before.png"',
-        '<img class="hero-art" src="../../hbd/dao_before.png"',
+        f'<img class="hero-art" src="{before_rel}"',
         "열기 전 이미지",
     )
     out = _sub1(
         out,
         '<img src="dao_after.png"',
-        '<img src="../../hbd/dao_after.png"',
+        f'<img src="{after_rel}"',
         "열린 후 이미지",
     )
 
@@ -341,7 +506,7 @@ def render_page(
         if banned in out:
             raise RuntimeError(f"생성 결과에 데모 문구 '{banned}' 가 남아 있습니다. 템플릿을 확인하세요.")
     if 'src="dao_before.png"' in out or 'src="dao_after.png"' in out:
-        raise RuntimeError("이미지 상대경로가 ../../hbd/ 로 바뀌지 않았습니다.")
+        raise RuntimeError("이미지 상대경로가 테마 경로로 바뀌지 않았습니다.")
 
     return out
 
@@ -454,6 +619,28 @@ def self_test() -> None:
     check("민지님이 보낸 깜짝 선물상자" not in p.split("</head>")[0], "anonymous: head에 보내는 분 이름 노출")
     check('<p class="sender">민지 드림</p>' in p, "anonymous: 페이지 안 서명은 표시")
 
+    # 3b) 테마 확장 — 테마별 이미지·og:image·기본 제목·날짜 태그 · 모든 테마 자산 존재
+    check(all((PAGES_DIR / th_[k]).exists() for th_ in THEMES.values() for k in ("before", "after")),
+          "테마 일러스트 파일이 없습니다 (hbd/ 또는 assets/)")
+    p = render_page(slug="xm001", to="지수", sender="민지", og_mode="names", theme="xmas", template_html=tpl)
+    check(og_title_of(p) == "🎄 지수님, 메리 크리스마스! 민지님이 보낸 선물상자", "xmas og:title 불일치")
+    check('<h1 class="title">🎄 메리 크리스마스</h1>' in p, "xmas 기본 제목 불일치")
+    check('src="../../assets/xmas_before.png"' in p and 'src="../../assets/xmas_after.png"' in p,
+          "xmas 이미지 상대경로 불일치")
+    check('content="https://daonlabgift.github.io/assets/xmas_before.png"' in p, "xmas og:image 불일치")
+    check('property="og:image:width" content="1024"' in p and 'property="og:image:height" content="1024"' in p,
+          "xmas og:image 크기 불일치")
+    check('<span class="date-tag">2026 · MERRY CHRISTMAS</span>' in p, "xmas 날짜 태그 불일치")
+    check("민지님이 정성껏 준비한 크리스마스 선물이에요." in p, "xmas 기본 편지 불일치")
+    p = render_page(slug="pass01", to="지수", sender="민지", og_mode="private", theme="pass", template_html=tpl)
+    check(og_title_of(p) == "🎁 도착한 선물이 있어요! · 민지님이 보낸 깜짝 선물상자", "테마 private og:title 불일치")
+    check('src="../../assets/pass_before.png"' in p, "pass 이미지 상대경로 불일치")
+    check("지수" not in p.split("</head>")[0], "테마 private: head에 받는 분 이름 누출")
+    for th_name in THEME_NAMES:
+        p = render_page(slug="th0001", to="지수", sender="민지", og_mode="names", theme=th_name, template_html=tpl)
+        check(THEMES[th_name]["og_image"] in p and f"../../{THEMES[th_name]['before']}" in p,
+              f"{th_name}: 테마 경로 치환 실패")
+
     # 4) 선물 안내 숨김(--gift "")
     p = render_page(slug="gift00", to="지수", sender="민지", og_mode="names", gift="", template_html=tpl)
     check('class="gift-note"' not in p, "--gift 빈 값인데 gift-note 박스가 남음")
@@ -481,6 +668,7 @@ def self_test() -> None:
         (dict(slug="abc123", to="", sender="민지", og_mode="names"), "names 모드 --to 없음"),
         (dict(slug="ABC!", to="지수", sender="민지", og_mode="names"), "잘못된 slug"),
         (dict(slug="abc123", to="지수", sender="민지", og_mode="unknown"), "잘못된 모드"),
+        (dict(slug="abc123", to="지수", sender="민지", og_mode="names", theme="unknown"), "잘못된 테마"),
         (dict(slug="abc123", to="가" * 30, sender="민지", og_mode="names"), "이름 길이 초과"),
     ):
         try:
@@ -505,7 +693,7 @@ def self_test() -> None:
         write_page(slug, page, pages_dir=tmp_dir, force=True)
         check(path.read_text(encoding="utf-8") == page, "--force 덮어쓰기 실패")
 
-    print(f"✅ self-test 통과 — 점검 항목 {checked}개 (3가지 OG 모드 · 이스케이프 · 숨김 · 오류처리 · 저장)")
+    print(f"✅ self-test 통과 — 점검 항목 {checked}개 (3가지 OG 모드 · 테마 {len(THEME_NAMES)}종 · 이스케이프 · 숨김 · 오류처리 · 저장)")
 
 
 # ─────────────────────────── CLI ───────────────────────────
@@ -536,6 +724,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="names",
         help="카톡 미리보기 제목 모드: names(이름 공개형·기본) / private(보내는 분만) / anonymous(이름 모두 숨김)",
     )
+    ap.add_argument("--theme", choices=THEME_NAMES, default="birthday",
+                    help="선물상자 테마: birthday(기본) / thanks / newyear / love / xmas / pass / sweet / luxury / party")
     ap.add_argument("--slug", default="", help="주문 코드 (미지정 시 소문자+숫자 6자리 랜덤 자동 생성)")
     ap.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 결과 미리보기만 출력")
     ap.add_argument("--force", action="store_true", help="같은 slug 폴더가 있어도 덮어쓰기")
@@ -561,15 +751,17 @@ def main(argv: list[str] | None = None) -> int:
             message=args.msg,
             gift=args.gift,
             og_mode=args.og_mode,
+            theme=args.theme,
         )
     except (ValueError, RuntimeError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 2
 
-    og_title = build_og_title(args.og_mode, clean_line(args.to, MAX_TO, "받는 분"), clean_line(args.sender, MAX_FROM, "보내는 분") or DEFAULT_FROM)
+    og_title = build_og_title(args.og_mode, clean_line(args.to, MAX_TO, "받는 분"), clean_line(args.sender, MAX_FROM, "보내는 분") or DEFAULT_FROM, args.theme)
     page_url = f"{SITE}/g/{slug}/"
     target = PAGES_DIR / "g" / slug / "index.html"
 
+    print(f"테마 : {args.theme} ({THEMES[args.theme]['label']})")
     print(f"주문 코드 : {slug}")
     print(f"카톡 미리보기 제목 : {og_title}")
     print(f"배포 후 주소 : {page_url}")
