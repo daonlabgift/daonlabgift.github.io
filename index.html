@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFEEDD">
+<title>다온랩 · 깜짝 선물 시연</title>
+<meta name="description" content="다온랩이 만든 인터랙티브 선물 페이지 시연입니다. 생일 선물상자를 열어보세요 🎁">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="다온랩">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="🎂 생일 축하해요! 다오의 깜짝 선물상자">
+<meta property="og:description" content="리본을 눌러 다오가 준비한 선물을 열어보세요 🎁">
+<meta property="og:image" content="https://daonlabgift.github.io/hbd/dao_before.png">
+<meta property="og:url" content="https://daonlabgift.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎂 생일 축하해요! 다오의 깜짝 선물상자">
+<meta name="twitter:description" content="리본을 눌러 다오가 준비한 선물을 열어보세요 🎁">
+<meta name="twitter:image" content="https://daonlabgift.github.io/hbd/dao_before.png">
+<style>
+  :root {
+    --cream: #FFF5EA;
+    --paper: #FFFDF8;
+    --ink: #5C392A;
+    --ink-soft: #7C5340;
+    --coral: #E8704F;
+    --coral-deep: #C84F36;
+    --line: rgba(226, 140, 105, .38);
+    --font-display: 'Jua', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --font-ui: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+    color: var(--ink);
+    font-family: var(--font-ui);
+    background:
+      radial-gradient(1100px 680px at 50% -12%, #FFE8CE 0%, rgba(255,232,206,0) 62%),
+      radial-gradient(900px 640px at 108% 104%, #FFDFC6 0%, rgba(255,223,198,0) 58%),
+      linear-gradient(180deg, #FFF9F2 0%, #FFF2E3 46%, #FFE9D6 100%);
+  }
+  .wrap {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #A44E35;
+    background: rgba(255, 251, 245, .78);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 15px 6px;
+    margin-bottom: 22px;
+  }
+  .dao {
+    display: block;
+    width: min(72vw, 220px);
+    height: auto;
+    margin: 0 auto;
+    filter: drop-shadow(0 16px 20px rgba(155, 74, 42, .22));
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  h1 {
+    margin: 16px 0 10px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  p {
+    margin: 0 auto 24px;
+    max-width: 320px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    word-break: keep-all;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 14px 32px;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: #FFFDF8;
+    text-decoration: none;
+    background: linear-gradient(180deg, #E77454 0%, #D65B3E 58%, #C94E36 100%);
+    box-shadow:
+      0 14px 26px -12px rgba(190, 80, 52, .75),
+      0 3px 0 rgba(150, 58, 36, .55),
+      inset 0 1px 0 rgba(255, 255, 255, .35);
+    text-shadow: 0 1px 0 rgba(140, 52, 30, .35);
+  }
+  .btn:active { transform: translateY(2px) scale(.98); }
+  .btn:focus-visible { outline: 3px solid #B8482F; outline-offset: 4px; }
+  .note {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: #9A6A54;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">다온랩 · DEMO</span>
+  <img class="dao" src="/hbd/dao_before.png" alt="선물상자를 안고 기다리는 다오">
+  <h1>다온랩 깜짝 선물상자</h1>
+  <p>리본을 누르면 다오가 준비한 생일 선물상자가 열려요.<br>카카오톡·문자로 링크를 보내 미리보기 카드를 확인해 보세요.</p>
+  <a class="btn" href="/hbd/">🎁 선물상자 열어보기</a>
+  <p class="note">이 페이지는 링크 미리보기 시연용 샘플입니다.</p>
+</main>
+</body>
+</html>
