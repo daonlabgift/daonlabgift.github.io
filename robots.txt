@@ -1,3 +1,4 @@
+# 카카오톡 링크 미리보기(kakaotalk-scrap)가 주문 페이지를 정상적으로 읽을 수 있도록 전체 허용.
+# 주문별 /g/{slug}/ 페이지의 검색엔진 노출 차단은 각 페이지의 <meta name="robots" content="noindex, nofollow"> 로 처리합니다.
 User-agent: *
-Allow: /hbd/
-Disallow: /g/
+Allow: /
