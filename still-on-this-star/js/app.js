@@ -1846,7 +1846,8 @@
     });
     $('farewell-wipe-yes').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-      try { location.reload(); } catch (e) { location.href = location.pathname; }
+      try { location.href = location.pathname + location.search; }
+      catch (e) { try { location.reload(); } catch (e2) { location.href = location.pathname; } }
     });
 
     // ESC로 닫기
