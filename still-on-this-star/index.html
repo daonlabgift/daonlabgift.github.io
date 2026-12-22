@@ -22,13 +22,17 @@
 <meta name="twitter:description" content="이별의 밤, 혼자 괜찮은 척하지 않아도 되는 작은 방. 오늘의 응원 한 줄, 잠 안 오는 밤의 음악과 목소리 편지, 3분 전송막기, 이별 회복 타입 테스트.">
 <meta name="twitter:image" content="https://daonlabgift.github.io/still-on-this-star/og-image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="og-image.png">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="저도 이별했어요">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Hahmlet: 선택 로드(비차단) — 없거나 오프라인이어도 시스템 serif로 자연스럽게 대체됩니다 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
 
@@ -128,7 +132,13 @@
       <button type="button" class="lf-chip" data-cat="other" aria-pressed="false">기타</button>
     </div>
 
+    <button type="button" class="hidden-chip" id="lounge-hidden-chip" hidden>가린 글 0건 보기 · 되돌리기</button>
+
     <section class="lounge-feed" id="lounge-list" aria-label="라운지 사연 목록"></section>
+
+    <div class="safety-toggle-row">
+      <button type="button" class="safety-toggle" id="safety-open" aria-label="커뮤니티 안전 원칙 안내 보기">커뮤니티 안전 원칙</button>
+    </div>
 
     <footer class="site-foot">
       <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
@@ -337,6 +347,17 @@
       <button type="button" class="grad-open-btn" id="grad-open-btn">저도 이별했어요 졸업하기</button>
     </section>
 
+    <section class="panel install-panel" id="install-panel" aria-label="앱처럼 홈 화면에 두기">
+      <h3 class="sec-title">앱처럼 홈 화면에 두기</h3>
+      <p class="sec-desc">브라우저 주소창 없이, 밤의 방을 앱처럼 바로 열 수 있어요. 설치비 0원, 1분이면 돼요.</p>
+      <ul class="install-guide">
+        <li><b>아이폰 · Safari</b><span>아래 <em>공유 버튼(□↑)</em>을 누르고 <em>홈 화면에 추가</em>를 골라요.</span></li>
+        <li><b>안드로이드 · Chrome</b><span>오른쪽 위 <em>⋮</em>를 누르고 <em>앱 설치</em> 또는 <em>홈 화면에 추가</em>를 골라요.</span></li>
+      </ul>
+      <button type="button" class="primary-btn install-now" id="install-now" hidden>바로 설치하기</button>
+      <p class="install-note" id="install-note">이미 홈 화면에서 열고 있다면 이 안내는 그냥 지나가도 돼요.</p>
+    </section>
+
     <footer class="site-foot">
       <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
       <a class="foot-help" href="tel:109">많이 힘든 밤이라면 · 109 자살예방상담전화(24시간)</a>
@@ -524,6 +545,100 @@
   </div>
 </div>
 
+<!-- ===================== 신고 모달 ===================== -->
+<div class="modal" id="report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+  <div class="modal-backdrop" data-close-report></div>
+  <div class="modal-sheet post-sheet report-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-report aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <p class="post-kicker" id="report-kicker">라운지 · 글 신고</p>
+    <h3 class="post-title" id="report-modal-title">이 글을 신고할까요?</h3>
+
+    <div class="report-target" id="report-target" aria-label="신고 대상"></div>
+
+    <fieldset class="pf-field">
+      <legend class="field-label">신고 사유 <small class="pf-opt">하나를 골라 주세요</small></legend>
+      <div class="pk-kinds" id="report-reasons" role="radiogroup" aria-label="신고 사유">
+        <button type="button" class="pk-chip" data-report-reason="abuse" role="radio" aria-checked="false">비방·욕설</button>
+        <button type="button" class="pk-chip" data-report-reason="spam" role="radio" aria-checked="false">광고·홍보</button>
+        <button type="button" class="pk-chip" data-report-reason="privacy" role="radio" aria-checked="false">개인정보 노출</button>
+        <button type="button" class="pk-chip" data-report-reason="crisis" role="radio" aria-checked="false">위험·자해 우려</button>
+        <button type="button" class="pk-chip" data-report-reason="other" role="radio" aria-checked="false">기타</button>
+      </div>
+    </fieldset>
+
+    <div class="crisis-box report-crisis" id="report-crisis" role="region" aria-label="긴급 도움 안내" hidden>
+      <p class="crisis-title" id="report-crisis-title"></p>
+      <p class="crisis-msg" id="report-crisis-msg"></p>
+      <div class="crisis-lines" id="report-crisis-lines"></div>
+    </div>
+
+    <div class="pf-field">
+      <label class="field-label" for="report-note">메모 <small class="pf-opt">선택 · 200자</small></label>
+      <div class="letter-paper report-paper">
+        <textarea id="report-note" maxlength="200" placeholder="어떤 점이 불편했는지 적어 주세요. (선택)" aria-label="신고 메모 (선택)"></textarea>
+        <div class="paper-foot">
+          <span id="report-count">0 / 200</span>
+          <span class="paper-note">200자까지 적을 수 있어요</span>
+        </div>
+      </div>
+    </div>
+
+    <label class="report-block" for="report-block-nick">
+      <input type="checkbox" id="report-block-nick">
+      <span class="report-block-tx">
+        <b>이 닉네임 글 전체 가리기(차단)</b>
+        <small>이 닉네임이 남긴 글과 댓글을 내 화면에서 모두 숨겨요. 가린 글에서 언제든 되돌릴 수 있어요.</small>
+      </span>
+    </label>
+
+    <p class="post-warn" id="report-warn" hidden role="alert"></p>
+    <p class="report-notice" id="report-notice">신고 내용은 현재 이 기기에 기록되며, 이 글은 내 화면에서 바로 가려져요. (실시간 운영자 검토는 공용 DB 연결 후 지원)</p>
+    <div class="row-btns report-btns">
+      <button type="button" class="primary-btn" id="report-submit">신고하고 가리기</button>
+      <button type="button" class="ghost-btn" id="report-hide-only">가리기만 하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 가린 글 보기 · 되돌리기 모달 ===================== -->
+<div class="modal" id="hidden-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hidden-modal-title">
+  <div class="modal-backdrop" data-close-hidden></div>
+  <div class="modal-sheet post-sheet hidden-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-hidden aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <p class="post-kicker">라운지 · 내 화면</p>
+    <h3 class="post-title" id="hidden-modal-title">가린 글과 댓글을 여기서 되돌릴 수 있어요</h3>
+    <p class="hidden-desc">신고하거나 직접 가린 글·댓글, 차단한 닉네임은 이 기기에만 기록돼요. 되돌리면 라운지에 바로 다시 보여요.</p>
+    <ul class="hidden-list" id="hidden-list"></ul>
+    <div class="row-btns hidden-btns">
+      <button type="button" class="primary-btn" id="hidden-restore-all">모두 되돌리기</button>
+      <button type="button" class="ghost-btn" id="hidden-close-btn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 커뮤니티 안전 원칙 모달 ===================== -->
+<div class="modal" id="safety-modal" hidden role="dialog" aria-modal="true" aria-labelledby="safety-modal-title">
+  <div class="modal-backdrop" data-close-safety></div>
+  <div class="modal-sheet post-sheet safety-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-safety aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <p class="post-kicker">라운지 · 커뮤니티 안전 원칙</p>
+    <h3 class="post-title" id="safety-modal-title">이 방은 서로의 밤을 지키는 곳이에요</h3>
+    <ul class="safety-list">
+      <li><b>비방·욕설·신상 노출 금지</b><span>특정인을 공격하거나 실명·연락처·주소 같은 개인정보는 올리지 않아요. 서로의 이야기를 존중해 주세요.</span></li>
+      <li><b>신고와 가리기 기준</b><span>불편한 글·댓글은 <em>신고</em>로 사유를 남기거나 <em>가리기</em>로 내 화면에서 바로 숨길 수 있어요. 신고 내용은 지금은 이 기기에만 기록되고, 실시간 운영자 검토는 공용 DB 연결 후 지원돼요.</span></li>
+      <li><b>닉네임 차단</b><span>신고 모달에서 <em>이 닉네임 글 전체 가리기(차단)</em>를 고르면 그 닉네임의 글과 댓글이 모두 숨겨져요. 가린 글 보기에서 언제든 되돌릴 수 있어요.</span></li>
+      <li><b>위험·자해가 보이면</b><span>혼자 두지 말고 바로 연락해 주세요. <a href="tel:109">109</a> 자살예방 상담전화(24시간) · <a href="tel:119">119</a> 구급·구조 · <a href="tel:112">112</a> 경찰</span></li>
+    </ul>
+    <button type="button" class="ghost-btn safety-close-btn" data-close-safety>확인했어요</button>
+  </div>
+</div>
+
 <!-- ===================== 잠 안 오는 밤 모달 ===================== -->
 <div class="modal" id="sleep-modal" hidden role="dialog" aria-modal="true" aria-label="잠 안 오는 밤">
   <div class="modal-backdrop" data-close-sleep></div>
@@ -680,7 +795,7 @@
 <audio id="bgm" src="audio/bgm.mp3" preload="metadata"></audio>
 <audio id="voice" src="audio/voice_letter.mp3" preload="metadata"></audio>
 
-<script src="js/data.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

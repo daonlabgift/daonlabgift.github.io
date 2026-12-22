@@ -967,6 +967,116 @@ main {
 .crisis-line b { color: var(--peach); font-size: 14px; }
 
 /* ==========================================================================
+   라운지 · 신고 · 가리기 · 차단 · 커뮤니티 안전 원칙
+   ========================================================================== */
+.lc-tools { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
+.lc-tools .lc-time { margin-right: 2px; }
+.lc-quiet {
+  flex: 0 0 auto; min-height: 28px; padding: 0 6px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--mute); font-size: 10.5px; font-weight: 700; line-height: 1;
+  cursor: pointer; transition: color .2s, background .2s;
+}
+.lc-quiet:hover, .lc-quiet:focus-visible { color: var(--sub); background: rgba(20, 25, 38, .5); }
+.lc-quiet:active { transform: scale(.96); }
+.cmt-quiet { margin-left: -2px; }
+
+.hidden-chip {
+  display: inline-flex; align-items: center; min-height: 34px; margin: -6px 0 14px; padding: 0 13px;
+  border-radius: 999px; border: 1px dashed rgba(235, 161, 145, .45); background: rgba(235, 161, 145, .08);
+  color: var(--peach); font-size: 11.5px; font-weight: 700; line-height: 1.2; cursor: pointer;
+  transition: background .2s, border-color .2s, transform .12s;
+}
+.hidden-chip:active { transform: scale(.97); }
+
+.safety-toggle-row { margin: 2px 0 0; text-align: center; }
+.safety-toggle {
+  min-height: 34px; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--mute); font-size: 11.5px; font-weight: 700; letter-spacing: .01em;
+  text-decoration: underline; text-underline-offset: 3px; opacity: .82; cursor: pointer;
+}
+.safety-toggle:hover, .safety-toggle:focus-visible { color: var(--sub); opacity: 1; }
+
+/* 신고 모달 */
+.report-sheet { padding-top: 24px; }
+.report-target {
+  margin: 0 0 14px; padding: 12px 13px; border-radius: 16px;
+  background: rgba(20, 25, 38, .45); border: 1px solid var(--line-soft);
+}
+.report-target .rt-kind {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; color: var(--peach);
+  border: 1px solid rgba(235, 161, 145, .34); background: rgba(235, 161, 145, .1);
+}
+.report-target .rt-nick { margin-left: 6px; font-family: var(--serif); font-size: 13.5px; font-weight: 700; color: var(--cream); }
+.report-target .rt-ctx { display: block; margin-top: 5px; font-size: 11px; color: var(--mute); }
+.report-target .rt-body {
+  margin: 7px 0 0; font-family: var(--serif); font-size: 13px; line-height: 1.7; color: var(--sub);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: pre-wrap; word-break: break-word;
+}
+.report-crisis { margin: -2px 0 13px; }
+.report-paper textarea { min-height: 84px; }
+.report-block {
+  display: flex; align-items: flex-start; gap: 9px; margin: 0 2px 12px; padding: 11px 12px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(20, 25, 38, .42); cursor: pointer;
+}
+.report-block input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--peach); }
+.report-block-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.report-block-tx b { font-size: 12.5px; font-weight: 800; color: var(--cream); }
+.report-block-tx small { font-size: 11px; line-height: 1.5; color: var(--mute); word-break: keep-all; }
+.report-notice { margin: 0 2px 12px; font-size: 11px; line-height: 1.6; color: var(--mute); word-break: keep-all; }
+.report-btns .primary-btn, .report-btns .ghost-btn { min-height: 46px; font-size: 13.5px; }
+
+/* 가린 글 보기 · 되돌리기 모달 */
+.hidden-desc { margin: 0 0 12px; font-size: 12px; line-height: 1.65; color: var(--sub); word-break: keep-all; }
+.hidden-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.hidden-empty {
+  padding: 20px 12px; text-align: center; font-family: var(--serif); font-size: 13px; line-height: 1.65;
+  color: var(--mute); border: 1px dashed var(--line); border-radius: 16px; word-break: keep-all;
+}
+.hidden-item { padding: 12px 12px 11px; border-radius: 16px; background: rgba(20, 25, 38, .42); border: 1px solid var(--line-soft); }
+.hidden-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hidden-kind {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; color: var(--sub); border: 1px solid var(--line); background: rgba(20, 25, 38, .5);
+}
+.hidden-kind-nick { color: var(--peach); border-color: rgba(235, 161, 145, .4); background: rgba(235, 161, 145, .1); }
+.hidden-nick { font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--cream); }
+.hidden-reason { margin-left: auto; font-size: 10.5px; color: var(--mute); }
+.hidden-ctx { margin: 6px 0 0; font-size: 11px; color: var(--mute); }
+.hidden-snippet {
+  margin: 7px 0 0; font-family: var(--serif); font-size: 12.5px; line-height: 1.65; color: var(--sub);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: pre-wrap; word-break: break-word;
+}
+.hidden-restore {
+  margin-top: 9px; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(235, 161, 145, .5); background: rgba(235, 161, 145, .1); color: var(--peach);
+  font-size: 11.5px; font-weight: 800; cursor: pointer; transition: background .2s, transform .12s;
+}
+.hidden-restore:active { transform: scale(.97); }
+.hidden-btns .primary-btn, .hidden-btns .ghost-btn { min-height: 46px; font-size: 13.5px; }
+
+/* 커뮤니티 안전 원칙 모달 */
+.safety-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.safety-list li { padding: 11px 12px; border-radius: 15px; background: rgba(20, 25, 38, .42); border: 1px solid var(--line-soft); }
+.safety-list b { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 800; color: var(--cream); }
+.safety-list span { display: block; font-size: 12px; line-height: 1.68; color: var(--sub); word-break: keep-all; }
+.safety-list em { font-style: normal; color: var(--peach); font-weight: 700; }
+.safety-list a { color: var(--peach); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.safety-close-btn { margin-top: 2px; }
+
+/* 나의 D+ · 홈 화면에 추가(PWA) 안내 */
+.install-panel .sec-desc { margin-bottom: 11px; }
+.install-guide { list-style: none; margin: 0 0 11px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.install-guide li { padding: 10px 12px; border-radius: 14px; background: rgba(20, 25, 38, .42); border: 1px solid var(--line-soft); }
+.install-guide b { display: block; margin-bottom: 3px; font-size: 12.5px; font-weight: 800; color: var(--cream); }
+.install-guide span { display: block; font-size: 12px; line-height: 1.65; color: var(--sub); word-break: keep-all; }
+.install-guide em { font-style: normal; font-weight: 700; color: var(--peach); }
+.install-now { margin: 0 0 9px; min-height: 46px; font-size: 14px; }
+.install-note { margin: 0 2px; font-size: 11.5px; line-height: 1.6; color: var(--mute); word-break: keep-all; }
+
+/* ==========================================================================
    반응형 · 모션 배려
    ========================================================================== */
 @media (max-width: 359px) {

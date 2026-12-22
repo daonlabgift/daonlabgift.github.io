@@ -1137,6 +1137,21 @@
   var EMAIL_RE = /([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g;
 
   var loungeUi = { openComments: {}, confirmDelete: '', crisisNotes: {} };
+  // 라운지 안전(신고·가리기·차단) — 모두 이 기기 localStorage에만 저장됩니다. 외부 전송 없음.
+  var SAFETY_REPORTS_KEY = 'loungeReports';
+  var SAFETY_HIDDEN_POSTS_KEY = 'loungeHiddenPosts';
+  var SAFETY_HIDDEN_COMMENTS_KEY = 'loungeHiddenComments';
+  var SAFETY_BLOCKED_NICKS_KEY = 'loungeBlockedNicks';
+  var REPORT_REASONS = [
+    { key: 'abuse', label: '비방·욕설' },
+    { key: 'spam', label: '광고·홍보' },
+    { key: 'privacy', label: '개인정보 노출' },
+    { key: 'crisis', label: '위험·자해 우려' },
+    { key: 'other', label: '기타' }
+  ];
+  var loungeSafety = { reports: [], hiddenPosts: [], hiddenComments: [], blockedNicks: [] };
+  var reportUi = { kind: 'post', targetKey: '', postKey: '', reason: '' };
+  var deferredInstallPrompt = null;
   var editingPostId = '';
   var postKind = 'love';
   var postEmotion = '';
@@ -1223,6 +1238,300 @@
     return null;
   }
 
+  // ---- 라운지 안전: 신고·가리기·닉네임 차단 (localStorage 4키) ----
+  function readSafetyList(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function writeSafetyList(key, arr) {
+    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+  }
+  function commentIdOf(c) { return c ? String(c.user_id || c.id || '') : ''; }
+  function findAnyPost(key) {
+    var own = ownPostById(key);
+    if (own) return { key: own.id, own: true, nickname: own.nickname, body: own.body, category: own.category, dDay: own.dDay };
+    var seed = SEED_POST_MAP[key];
+    if (seed) return { key: seed.key, own: false, nickname: seed.nickname, body: seed.body, category: seed.category, dDay: seed.d_day };
+    return null;
+  }
+  function findSeedComment(cid) {
+    var sc = D.seedComments || [];
+    for (var i = 0; i < sc.length; i++) if (String(sc[i].user_id) === String(cid)) return sc[i];
+    return null;
+  }
+  function loadLoungeSafety() {
+    var posts = [], rawPosts = readSafetyList(SAFETY_HIDDEN_POSTS_KEY);
+    for (var i = 0; i < rawPosts.length; i++) {
+      if (typeof rawPosts[i] === 'string' && rawPosts[i] && findAnyPost(rawPosts[i]) && posts.indexOf(rawPosts[i]) < 0) posts.push(rawPosts[i]);
+    }
+    var comments = [], rawComments = readSafetyList(SAFETY_HIDDEN_COMMENTS_KEY);
+    for (var j = 0; j < rawComments.length; j++) {
+      if (typeof rawComments[j] === 'string' && rawComments[j] && findSeedComment(rawComments[j]) && comments.indexOf(rawComments[j]) < 0) comments.push(rawComments[j]);
+    }
+    var nicks = [], rawNicks = readSafetyList(SAFETY_BLOCKED_NICKS_KEY);
+    for (var k = 0; k < rawNicks.length; k++) {
+      if (typeof rawNicks[k] === 'string' && rawNicks[k] && nicks.indexOf(rawNicks[k]) < 0) nicks.push(rawNicks[k]);
+    }
+    var reports = [], rawReports = readSafetyList(SAFETY_REPORTS_KEY);
+    for (var r = 0; r < rawReports.length; r++) {
+      if (rawReports[r] && typeof rawReports[r] === 'object') reports.push(rawReports[r]);
+    }
+    loungeSafety = { reports: reports, hiddenPosts: posts, hiddenComments: comments, blockedNicks: nicks };
+  }
+  function isPostHidden(key) { return loungeSafety.hiddenPosts.indexOf(key) >= 0; }
+  function isCommentHidden(c) { return loungeSafety.hiddenComments.indexOf(commentIdOf(c)) >= 0; }
+  function isNickBlocked(nick) { return !!nick && loungeSafety.blockedNicks.indexOf(nick) >= 0; }
+  function isSeedCommentVisible(c) { return !isCommentHidden(c) && !isNickBlocked(c.nickname); }
+  function reportReasonMeta(key) {
+    for (var i = 0; i < REPORT_REASONS.length; i++) if (REPORT_REASONS[i].key === key) return REPORT_REASONS[i];
+    return null;
+  }
+  function hiddenReasonLabel(kind, id) {
+    var arr = loungeSafety.reports || [];
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] && arr[i].kind === kind && arr[i].targetKey === id) return arr[i].reasonLabel || arr[i].reason || '';
+    }
+    return '';
+  }
+  function getHiddenEntries() {
+    var out = [], i;
+    for (i = 0; i < loungeSafety.hiddenPosts.length; i++) {
+      var key = loungeSafety.hiddenPosts[i];
+      var p = findAnyPost(key);
+      if (!p) continue;
+      out.push({ kind: 'post', id: key, weight: 1, nickname: p.nickname, body: p.body, category: p.category, dDay: p.dDay });
+    }
+    for (i = 0; i < loungeSafety.hiddenComments.length; i++) {
+      var cid = loungeSafety.hiddenComments[i];
+      var c = findSeedComment(cid);
+      if (!c) continue;
+      out.push({ kind: 'comment', id: cid, weight: 1, nickname: c.nickname, body: c.body, postKey: c.post_key });
+    }
+    var sp = D.seedPosts || [], scm = D.seedComments || [];
+    for (i = 0; i < loungeSafety.blockedNicks.length; i++) {
+      var nick = loungeSafety.blockedNicks[i];
+      var cntP = 0, cntC = 0, a, b;
+      for (a = 0; a < sp.length; a++) if (sp[a].nickname === nick) cntP++;
+      for (b = 0; b < scm.length; b++) if (scm[b].nickname === nick) cntC++;
+      if (cntP + cntC <= 0) continue;
+      out.push({ kind: 'nick', id: nick, weight: cntP + cntC, nickname: nick, postCount: cntP, commentCount: cntC });
+    }
+    return out;
+  }
+  function getHiddenCount() {
+    var items = getHiddenEntries(), n = 0;
+    for (var i = 0; i < items.length; i++) n += (items[i].weight || 1);
+    return n;
+  }
+  function addHiddenPost(key) {
+    if (loungeSafety.hiddenPosts.indexOf(key) < 0) loungeSafety.hiddenPosts.push(key);
+    writeSafetyList(SAFETY_HIDDEN_POSTS_KEY, loungeSafety.hiddenPosts);
+  }
+  function addHiddenComment(cid) {
+    if (loungeSafety.hiddenComments.indexOf(cid) < 0) loungeSafety.hiddenComments.push(cid);
+    writeSafetyList(SAFETY_HIDDEN_COMMENTS_KEY, loungeSafety.hiddenComments);
+  }
+  function blockNickname(nick) {
+    if (!nick) return;
+    if (loungeSafety.blockedNicks.indexOf(nick) < 0) loungeSafety.blockedNicks.push(nick);
+    // 같은 닉네임의 개별 가림 항목은 닉네임 차단 하나로 합칩니다.
+    var i;
+    for (i = loungeSafety.hiddenPosts.length - 1; i >= 0; i--) {
+      var p = findAnyPost(loungeSafety.hiddenPosts[i]);
+      if (p && p.nickname === nick) loungeSafety.hiddenPosts.splice(i, 1);
+    }
+    for (i = loungeSafety.hiddenComments.length - 1; i >= 0; i--) {
+      var c = findSeedComment(loungeSafety.hiddenComments[i]);
+      if (c && c.nickname === nick) loungeSafety.hiddenComments.splice(i, 1);
+    }
+    writeSafetyList(SAFETY_BLOCKED_NICKS_KEY, loungeSafety.blockedNicks);
+    writeSafetyList(SAFETY_HIDDEN_POSTS_KEY, loungeSafety.hiddenPosts);
+    writeSafetyList(SAFETY_HIDDEN_COMMENTS_KEY, loungeSafety.hiddenComments);
+  }
+  function renderHiddenChip() {
+    var chip = $('lounge-hidden-chip');
+    if (!chip) return;
+    var n = getHiddenCount();
+    chip.hidden = n <= 0;
+    chip.textContent = '가린 글 ' + n + '건 보기 · 되돌리기';
+  }
+  function renderHiddenModal() {
+    var list = $('hidden-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var items = getHiddenEntries();
+    if (!items.length) {
+      list.appendChild(el('li', 'hidden-empty', '지금 가려 둔 글·댓글·닉네임이 없어요. 라운지에서 신고하거나 가리면 여기에 모여요.'));
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var li = el('li', 'hidden-item');
+      var top = el('div', 'hidden-item-top');
+      var rb = el('button', 'hidden-restore', it.kind === 'nick' ? '차단 풀기 · 되돌리기' : '되돌리기');
+      rb.type = 'button';
+      rb.setAttribute('data-restore-kind', it.kind);
+      rb.setAttribute('data-restore-key', it.id);
+      if (it.kind === 'nick') {
+        top.appendChild(el('span', 'hidden-kind hidden-kind-nick', '차단 닉네임'));
+        top.appendChild(el('span', 'hidden-nick', it.nickname));
+        top.appendChild(el('span', 'hidden-reason', '글 ' + it.postCount + ' · 댓글 ' + it.commentCount + ' 숨김'));
+        li.appendChild(top);
+        li.appendChild(el('p', 'hidden-snippet', '이 닉네임이 남긴 글과 댓글이 내 화면에서 모두 가려져 있어요.'));
+        li.appendChild(rb);
+      } else {
+        top.appendChild(el('span', 'hidden-kind', it.kind === 'comment' ? '댓글' : '글'));
+        top.appendChild(el('span', 'hidden-nick', it.nickname));
+        var rl = hiddenReasonLabel(it.kind, it.id);
+        top.appendChild(el('span', 'hidden-reason', rl ? ('신고: ' + rl) : '직접 가림'));
+        li.appendChild(top);
+        if (it.kind === 'comment' && it.postKey) {
+          var op = findAnyPost(it.postKey);
+          if (op) li.appendChild(el('p', 'hidden-ctx', '‘' + op.nickname + '’님의 글에 남긴 댓글'));
+        }
+        li.appendChild(el('p', 'hidden-snippet', it.body || ''));
+        li.appendChild(rb);
+      }
+      list.appendChild(li);
+    }
+    var btnAll = $('hidden-restore-all');
+    if (btnAll) btnAll.hidden = items.length === 0;
+  }
+  function restoreHidden(kind, key) {
+    var i;
+    if (kind === 'post') {
+      i = loungeSafety.hiddenPosts.indexOf(key);
+      if (i >= 0) loungeSafety.hiddenPosts.splice(i, 1);
+      writeSafetyList(SAFETY_HIDDEN_POSTS_KEY, loungeSafety.hiddenPosts);
+    } else if (kind === 'comment') {
+      i = loungeSafety.hiddenComments.indexOf(key);
+      if (i >= 0) loungeSafety.hiddenComments.splice(i, 1);
+      writeSafetyList(SAFETY_HIDDEN_COMMENTS_KEY, loungeSafety.hiddenComments);
+    } else if (kind === 'nick') {
+      i = loungeSafety.blockedNicks.indexOf(key);
+      if (i >= 0) loungeSafety.blockedNicks.splice(i, 1);
+      writeSafetyList(SAFETY_BLOCKED_NICKS_KEY, loungeSafety.blockedNicks);
+    }
+    renderLounge();
+    renderHiddenModal();
+    if (!getHiddenEntries().length) closeModal('hidden-modal');
+    if (kind === 'nick') toast('‘' + key + '’ 닉네임 차단을 풀었어요. 글과 댓글이 다시 보여요.');
+    else toast(kind === 'comment' ? '댓글을 다시 보이게 했어요.' : '글을 다시 보이게 했어요.');
+  }
+  function restoreAllHidden() {
+    loungeSafety.hiddenPosts = [];
+    loungeSafety.hiddenComments = [];
+    loungeSafety.blockedNicks = [];
+    writeSafetyList(SAFETY_HIDDEN_POSTS_KEY, []);
+    writeSafetyList(SAFETY_HIDDEN_COMMENTS_KEY, []);
+    writeSafetyList(SAFETY_BLOCKED_NICKS_KEY, []);
+    renderLounge();
+    closeModal('hidden-modal');
+    toast('가린 글·댓글·닉네임을 모두 되돌렸어요.');
+  }
+  function hidePostDirect(key) {
+    var info = findAnyPost(key);
+    if (!info || info.own) return;
+    addHiddenPost(key);
+    renderLounge();
+    toast('글을 화면에서 가렸어요. 가린 글에서 언제든 되돌릴 수 있어요.');
+  }
+  function resolveReportTarget(kind, targetKey, postKey) {
+    if (kind === 'comment') {
+      var c = findSeedComment(targetKey);
+      if (!c) return null;
+      var pk = c.post_key || postKey || '';
+      var p = findAnyPost(pk);
+      return {
+        kind: 'comment', key: targetKey, postKey: pk, nickname: c.nickname, body: c.body,
+        ctx: p ? ('‘' + p.nickname + '’님의 글에 남긴 댓글') : '라운지 댓글'
+      };
+    }
+    var post = findAnyPost(targetKey);
+    if (!post || post.own) return null;
+    return {
+      kind: 'post', key: targetKey, postKey: targetKey, nickname: post.nickname, body: post.body,
+      ctx: (D.kinds[post.category] || '기타') + ' · ' + dLabel(post.dDay)
+    };
+  }
+  function syncReportReasons() {
+    var btns = document.querySelectorAll('#report-reasons .pk-chip[data-report-reason]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-checked', String(btns[i].getAttribute('data-report-reason') === reportUi.reason));
+    }
+    var cb = $('report-crisis');
+    if (cb) cb.hidden = reportUi.reason !== 'crisis';
+  }
+  function updateReportCount() {
+    var ta = $('report-note'), c = $('report-count');
+    if (ta && c) c.textContent = String(ta.value.length) + ' / 200';
+  }
+  function setReportWarn(msg) {
+    var w = $('report-warn');
+    if (!w) return;
+    if (msg) { w.textContent = msg; w.hidden = false; }
+    else { w.textContent = ''; w.hidden = true; }
+  }
+  function openReportModal(kind, targetKey, postKey) {
+    var info = resolveReportTarget(kind, targetKey, postKey);
+    if (!info) return;
+    reportUi = { kind: kind, targetKey: targetKey, postKey: info.postKey, reason: '' };
+    $('report-kicker').textContent = kind === 'comment' ? '라운지 · 댓글 신고' : '라운지 · 글 신고';
+    $('report-modal-title').textContent = kind === 'comment' ? '이 댓글을 신고할까요?' : '이 글을 신고할까요?';
+    $('report-notice').textContent = '신고 내용은 현재 이 기기에 기록되며, ' + (kind === 'comment' ? '이 댓글' : '이 글') + '은 내 화면에서 바로 가려져요. (실시간 운영자 검토는 공용 DB 연결 후 지원)';
+    var box = $('report-target');
+    box.innerHTML = '';
+    box.appendChild(el('span', 'rt-kind', kind === 'comment' ? '댓글' : '글'));
+    box.appendChild(el('span', 'rt-nick', info.nickname));
+    box.appendChild(el('span', 'rt-ctx', info.ctx));
+    box.appendChild(el('p', 'rt-body', info.body));
+    if ($('report-block-nick')) $('report-block-nick').checked = false;
+    $('report-note').value = '';
+    updateReportCount();
+    setReportWarn('');
+    syncReportReasons();
+    openModal('report-modal');
+  }
+  function closeReportModal() {
+    closeModal('report-modal');
+    reportUi = { kind: 'post', targetKey: '', postKey: '', reason: '' };
+  }
+  function applyLoungeReport(isReport) {
+    var kind = reportUi.kind;
+    var key = reportUi.targetKey;
+    var info = resolveReportTarget(kind, key, reportUi.postKey);
+    var blockNick = !!($('report-block-nick') && $('report-block-nick').checked);
+    if (isReport) {
+      var reason = reportUi.reason;
+      if (!reason) { setReportWarn('신고 사유를 하나 골라 주세요.'); return; }
+      var rmeta = reportReasonMeta(reason);
+      var note = String(($('report-note') && $('report-note').value) || '').replace(/\r\n/g, '\n').trim();
+      if (note.length > 200) note = note.slice(0, 200);
+      loungeSafety.reports.push({
+        id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        kind: kind,
+        targetKey: key,
+        postKey: reportUi.postKey || '',
+        nickname: info ? info.nickname : '',
+        reason: reason,
+        reasonLabel: rmeta ? rmeta.label : reason,
+        note: note,
+        at: new Date().toISOString()
+      });
+      writeSafetyList(SAFETY_REPORTS_KEY, loungeSafety.reports);
+    }
+    if (kind === 'comment') addHiddenComment(key);
+    else addHiddenPost(key);
+    if (blockNick && info && info.nickname) blockNickname(info.nickname);
+    closeReportModal();
+    renderLounge();
+    if (isReport) toast('신고하고 화면에서 가렸어요.');
+    else toast((kind === 'comment' ? '댓글' : '글') + '을 화면에서 가렸어요.');
+  }
+
   function myReact(key, kind) {
     return !!(S.loungeReacts && S.loungeReacts[key] && S.loungeReacts[key][kind]);
   }
@@ -1234,7 +1543,10 @@
     return base + (myReact(key, kind) ? 1 : 0);
   }
   function commentTotal(key) {
-    return ((SEED_COMMENT_MAP[key] || []).length) + ((S.loungeComments[key] || []).length);
+    var seed = SEED_COMMENT_MAP[key] || [];
+    var n = 0;
+    for (var i = 0; i < seed.length; i++) if (isSeedCommentVisible(seed[i])) n++;
+    return n + ((S.loungeComments[key] || []).length);
   }
 
   function timeAgoFromHours(h) {
@@ -1308,6 +1620,14 @@
       del.setAttribute('data-act', 'del-comment');
       del.setAttribute('data-id', c.id);
       head.appendChild(del);
+    } else {
+      var crep = el('button', 'lc-quiet cmt-quiet', '신고');
+      crep.type = 'button';
+      crep.setAttribute('data-act', 'report-comment');
+      crep.setAttribute('data-cid', commentIdOf(c));
+      crep.setAttribute('aria-label', c.nickname + '님의 댓글 신고');
+      crep.setAttribute('title', '이 댓글 신고하기');
+      head.appendChild(crep);
     }
     li.appendChild(head);
     li.appendChild(el('p', 'cmt-body', c.body));
@@ -1318,7 +1638,7 @@
     var box = el('div', 'lc-comments-inner');
     var seedList = (SEED_COMMENT_MAP[key] || []).slice().sort(function (a, b) {
       return (a.hours_ago || 0) - (b.hours_ago || 0);
-    });
+    }).filter(isSeedCommentVisible);
     var mine = S.loungeComments[key] || [];
     if (!seedList.length && !mine.length) {
       box.appendChild(el('p', 'cmt-empty', '아직 한마디가 없어요. 가장 먼저 따뜻한 말을 건네 보세요.'));
@@ -1363,7 +1683,23 @@
       if (d.is_seed) who.appendChild(el('span', 'lc-seed', '✦ 미리 담은 마음'));
     }
     head.appendChild(who);
-    head.appendChild(el('span', 'lc-time', entry.own ? timeAgoFromIso(d.at) : timeAgoFromHours(d.hours_ago || 0)));
+    var tools = el('div', 'lc-tools');
+    tools.appendChild(el('span', 'lc-time', entry.own ? timeAgoFromIso(d.at) : timeAgoFromHours(d.hours_ago || 0)));
+    if (!entry.own) {
+      var hideBtn = el('button', 'lc-quiet', '가리기');
+      hideBtn.type = 'button';
+      hideBtn.setAttribute('data-act', 'hide-post');
+      hideBtn.setAttribute('aria-label', d.nickname + '님의 글 가리기');
+      hideBtn.setAttribute('title', '이 글 가리기');
+      tools.appendChild(hideBtn);
+      var repBtn = el('button', 'lc-quiet', '신고');
+      repBtn.type = 'button';
+      repBtn.setAttribute('data-act', 'report-post');
+      repBtn.setAttribute('aria-label', d.nickname + '님의 글 신고');
+      repBtn.setAttribute('title', '이 글 신고하기');
+      tools.appendChild(repBtn);
+    }
+    head.appendChild(tools);
     card.appendChild(head);
 
     var meta = el('div', 'lc-meta');
@@ -1443,9 +1779,18 @@
       chips[i].setAttribute('aria-pressed', String(chips[i].getAttribute('data-cat') === (S.loungeCat || 'all')));
     }
     box.innerHTML = '';
-    var entries = buildLoungeList();
+    renderHiddenChip();
+    var allEntries = buildLoungeList();
+    var entries = [];
+    for (var k = 0; k < allEntries.length; k++) {
+      var ent = allEntries[k];
+      if (!ent.own && (isPostHidden(ent.key) || isNickBlocked(ent.data.nickname))) continue;
+      entries.push(ent);
+    }
     if (!entries.length) {
-      box.appendChild(el('p', 'lounge-empty', '이 유형에는 아직 사연이 없어요. 첫 마음 한 조각을 남겨 볼까요?'));
+      box.appendChild(el('p', 'lounge-empty', allEntries.length
+        ? '이 유형의 사연을 모두 가려 두었어요. 위의 ‘가린 글 보기 · 되돌리기’에서 언제든 다시 볼 수 있어요.'
+        : '이 유형에는 아직 사연이 없어요. 첫 마음 한 조각을 남겨 볼까요?'));
       return;
     }
     for (var j = 0; j < entries.length; j++) box.appendChild(buildPostCard(entries[j]));
@@ -1664,7 +2009,7 @@
   // 모달 · 배웅 화면
   // ==========================================================================
   function anyOverlayOpen() {
-    var ids = ['welcome-modal', 'onboard-modal', 'poem-modal', 'letters-modal', 'post-modal', 'sleep-modal', 'grad-modal', 'farewell-overlay'];
+    var ids = ['welcome-modal', 'onboard-modal', 'poem-modal', 'letters-modal', 'post-modal', 'report-modal', 'hidden-modal', 'safety-modal', 'sleep-modal', 'grad-modal', 'farewell-overlay'];
     for (var i = 0; i < ids.length; i++) {
       var elm = $(ids[i]);
       if (elm && !elm.hidden) return true;
@@ -2287,6 +2632,12 @@
         save();
         renderLounge();
         toast('댓글을 지웠어요.');
+      } else if (act === 'hide-post') {
+        hidePostDirect(key);
+      } else if (act === 'report-post') {
+        openReportModal('post', key, key);
+      } else if (act === 'report-comment') {
+        openReportModal('comment', t.getAttribute('data-cid'), key);
       }
     });
     $('lounge-list').addEventListener('submit', function (e) {
@@ -2295,6 +2646,87 @@
       e.preventDefault();
       submitComment(f.getAttribute('data-cmt-form'), f);
     });
+
+    // 라운지 안전: 신고 모달 · 가린 글 보기/되돌리기 · 커뮤니티 안전 원칙
+    var reportReasons = document.querySelectorAll('#report-reasons .pk-chip[data-report-reason]');
+    for (var rr = 0; rr < reportReasons.length; rr++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          reportUi.reason = btn.getAttribute('data-report-reason') || '';
+          setReportWarn('');
+          syncReportReasons();
+        });
+      })(reportReasons[rr]);
+    }
+    var closeReports = document.querySelectorAll('[data-close-report]');
+    for (var cr = 0; cr < closeReports.length; cr++) closeReports[cr].addEventListener('click', closeReportModal);
+    $('report-submit').addEventListener('click', function () { applyLoungeReport(true); });
+    $('report-hide-only').addEventListener('click', function () { applyLoungeReport(false); });
+    $('report-note').addEventListener('input', updateReportCount);
+    if ($('report-crisis-title')) $('report-crisis-title').textContent = '지금 바로 도움이 필요할 수 있어요';
+    if ($('report-crisis-msg')) $('report-crisis-msg').textContent = '위험·자해가 걱정되는 글이 보인다면, 망설이지 말고 아래 번호로 연락해 주세요. 지금 바로 도움을 요청해도 괜찮아요.';
+    var rcl = $('report-crisis-lines');
+    if (rcl) {
+      rcl.innerHTML = '';
+      var rclines = (D.crisisHelp && D.crisisHelp.lines) || [
+        { number: '109', label: '자살예방 상담전화 · 24시간', tel: 'tel:109' },
+        { number: '119', label: '구급 · 구조', tel: 'tel:119' },
+        { number: '112', label: '경찰', tel: 'tel:112' }
+      ];
+      for (var rli = 0; rli < rclines.length; rli++) {
+        var rla = el('a', 'crisis-line', null);
+        rla.href = rclines[rli].tel || ('tel:' + rclines[rli].number);
+        rla.appendChild(el('span', null, rclines[rli].number + ' · ' + rclines[rli].label));
+        rla.appendChild(el('b', null, '전화하기'));
+        rcl.appendChild(rla);
+      }
+    }
+    $('lounge-hidden-chip').addEventListener('click', function () { renderHiddenModal(); openModal('hidden-modal'); });
+    var closeHiddens = document.querySelectorAll('[data-close-hidden]');
+    for (var chd = 0; chd < closeHiddens.length; chd++) closeHiddens[chd].addEventListener('click', function () { closeModal('hidden-modal'); });
+    $('hidden-close-btn').addEventListener('click', function () { closeModal('hidden-modal'); });
+    $('hidden-restore-all').addEventListener('click', restoreAllHidden);
+    $('hidden-list').addEventListener('click', function (e) {
+      var root = this, t = e.target;
+      while (t && t !== root && !(t.getAttribute && t.getAttribute('data-restore-kind'))) t = t.parentNode;
+      if (!t || t === root) return;
+      restoreHidden(t.getAttribute('data-restore-kind'), t.getAttribute('data-restore-key'));
+    });
+    $('safety-open').addEventListener('click', function () { openModal('safety-modal'); });
+    var closeSafeties = document.querySelectorAll('[data-close-safety]');
+    for (var csf = 0; csf < closeSafeties.length; csf++) closeSafeties[csf].addEventListener('click', function () { closeModal('safety-modal'); });
+
+    // 앱처럼 홈 화면에 두기 (PWA) — Android Chrome 설치 배너가 가능할 때만 버튼 노출
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if ($('install-now')) $('install-now').hidden = false;
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      if ($('install-now')) $('install-now').hidden = true;
+      toast('홈 화면에 추가했어요. 이제 앱처럼 열 수 있어요.');
+    });
+    $('install-now').addEventListener('click', function () {
+      if (!deferredInstallPrompt) return;
+      var p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      $('install-now').hidden = true;
+      try {
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function (res) {
+            if (res && res.outcome === 'accepted') toast('홈 화면에 추가했어요. 이제 앱처럼 열 수 있어요.');
+          });
+        }
+      } catch (e) {}
+    });
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        if ($('install-now')) $('install-now').hidden = true;
+        if ($('install-note')) $('install-note').textContent = '지금은 홈 화면 앱처럼 열고 있어요. 이 방은 늘 불을 켜 두고 있을게요.';
+      }
+    } catch (e) {}
 
     // 웰컴 · 온보딩
     $('welcome-ack').addEventListener('click', function () {
@@ -2540,6 +2972,12 @@
     });
     $('farewell-wipe-yes').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(SAFETY_REPORTS_KEY);
+        localStorage.removeItem(SAFETY_HIDDEN_POSTS_KEY);
+        localStorage.removeItem(SAFETY_HIDDEN_COMMENTS_KEY);
+        localStorage.removeItem(SAFETY_BLOCKED_NICKS_KEY);
+      } catch (e) {}
       try { location.href = location.pathname + location.search; }
       catch (e) { try { location.reload(); } catch (e2) { location.href = location.pathname; } }
     });
@@ -2547,6 +2985,9 @@
     // ESC로 닫기
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.keyCode !== 27) return;
+      if (!$('report-modal').hidden) { closeReportModal(); return; }
+      if (!$('hidden-modal').hidden) { closeModal('hidden-modal'); return; }
+      if (!$('safety-modal').hidden) { closeModal('safety-modal'); return; }
       if (!$('sleep-modal').hidden) { closeModal('sleep-modal'); return; }
       if (!$('grad-modal').hidden) { closeModal('grad-modal'); return; }
       if (!$('letters-modal').hidden) { closeModal('letters-modal'); return; }
@@ -2574,6 +3015,7 @@
   // ==========================================================================
   function init() {
     loadState();
+    loadLoungeSafety();
     var today = todayStr();
     var obDate = $('ob-date'), pfDate = $('pf-date');
     if (obDate) { obDate.min = '1970-01-01'; obDate.max = today; }
@@ -2596,6 +3038,15 @@
     } else {
       updateBodyLock();
     }
+    registerServiceWorker();
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    try {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
