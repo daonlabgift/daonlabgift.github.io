@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141926">
+<title>저도 이별했어요 · 아직 이 별에,</title>
+<meta name="description" content="이별의 밤, 혼자 괜찮은 척하지 않아도 되는 작은 방. 오늘의 응원 한 줄, 잠 안 오는 밤의 음악과 목소리 편지, 3분 전송막기, 이별 회복 타입 테스트까지 — 앱 설치 0, 회원가입 0, 링크 클릭 즉시 오픈.">
+<meta name="author" content="다온랩 DAONLAB">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="저도 이별했어요">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="저도 이별했어요 · 아직 이 별에,">
+<meta property="og:description" content="이별의 밤, 혼자 괜찮은 척하지 않아도 되는 작은 방. 오늘의 응원 한 줄, 잠 안 오는 밤의 음악과 목소리 편지, 3분 전송막기, 이별 회복 타입 테스트. 앱 설치 0 · 회원가입 0 · 링크 클릭 즉시 오픈.">
+<meta property="og:url" content="https://daonlabgift.github.io/still-on-this-star/">
+<meta property="og:image" content="https://daonlabgift.github.io/still-on-this-star/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="깊은 새벽 네이비 하늘과 초승달, '저도 이별했어요 · 아직 이 별에,' 문구">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="저도 이별했어요 · 아직 이 별에,">
+<meta name="twitter:description" content="이별의 밤, 혼자 괜찮은 척하지 않아도 되는 작은 방. 오늘의 응원 한 줄, 잠 안 오는 밤의 음악과 목소리 편지, 3분 전송막기, 이별 회복 타입 테스트.">
+<meta name="twitter:image" content="https://daonlabgift.github.io/still-on-this-star/og-image.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="og-image.png">
+<!-- Hahmlet: 선택 로드(비차단) — 없거나 오프라인이어도 시스템 serif로 자연스럽게 대체됩니다 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="moon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg>
+  </div>
+</div>
+
+<header class="app-head" id="app-head">
+  <div class="app-head-inner">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="brand-title">저도 이별했어요</span>
+        <span class="d-chip" id="head-dchip">D+1</span>
+      </div>
+      <p class="brand-sub">아직 이 별에,</p>
+    </div>
+    <div class="hdr-tools">
+      <button type="button" class="hdr-btn bgm-btn" id="bgm-toggle" aria-pressed="false" aria-label="배경음악 켜기" title="배경음악"><span class="bgm-note" aria-hidden="true">♪</span></button>
+      <button type="button" class="hdr-btn" id="sleep-open" aria-label="잠 안 오는 밤 수면 가이드 열기" title="잠 안 오는 밤"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===================== 탭 1 · 오늘 ===================== -->
+  <section class="view" id="view-today" role="tabpanel" aria-label="오늘">
+    <div class="today-hello">
+      <p class="hello-line" id="today-greeting">오늘도 이 방에 불을 켜 두었어요.</p>
+      <p class="hello-sub" id="today-sub">오늘의 응원 한 줄과 시 한 편을 준비해 두었어요.</p>
+    </div>
+
+    <section class="quote-card" aria-label="오늘의 응원 한 줄">
+      <div class="quote-top">
+        <span class="quote-label">오늘의 사이다 · 자존감 응원</span>
+        <span class="quote-date" id="quote-date"></span>
+      </div>
+      <p class="quote-text" id="quote-text"></p>
+      <div class="quote-foot">
+        <span class="quote-kind" id="quote-kind"></span>
+        <button type="button" class="quote-next" id="quote-next">다른 응원 보기<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </section>
+
+    <div class="quick-grid">
+      <button type="button" class="quick-card" id="poem-open">
+        <span class="qc-emoji" aria-hidden="true">📖</span>
+        <span class="qc-text"><b>오늘의 시</b><small id="poem-quick-sub">잠들기 전 짧은 시 한 편</small></span>
+      </button>
+      <button type="button" class="quick-card" id="sleep-open-2">
+        <span class="qc-emoji" aria-hidden="true">🌙</span>
+        <span class="qc-text"><b>잠 안 오는 밤</b><small>음악 · 목소리 · 4-7-8 호흡</small></span>
+      </button>
+    </div>
+
+    <section class="panel today-guide" aria-label="이 방에서 할 수 있는 것">
+      <h3 class="sec-title">오늘 밤, 이 방에서</h3>
+      <ul class="guide-list">
+        <li><button type="button" class="guide-row" data-goto="block"><span class="gr-ic" aria-hidden="true">🛡️</span><span class="gr-tx"><b>전송막기</b><small>보내고 싶은 말은 여기에만 가둬 두고, 3분 호흡으로 마음을 가라앉혀요</small></span><span class="gr-arrow" aria-hidden="true">›</span></button></li>
+        <li><button type="button" class="guide-row" data-goto="test"><span class="gr-ic" aria-hidden="true">✨</span><span class="gr-tx"><b>나의 이별 회복 타입 테스트</b><small>6문항으로 알아보는 나만의 회복 방법과 맞춤 루틴 3가지</small></span><span class="gr-arrow" aria-hidden="true">›</span></button></li>
+        <li><button type="button" class="guide-row" data-goto="me"><span class="gr-ic" aria-hidden="true">🌡️</span><span class="gr-tx"><b>나의 D+ · 회복 온도계</b><small>10.0℃에서 36.5℃까지, 오늘 밤 딱 하나의 루틴과 배지</small></span><span class="gr-arrow" aria-hidden="true">›</span></button></li>
+      </ul>
+    </section>
+
+    <footer class="site-foot">
+      <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
+      <a class="foot-help" href="tel:109">많이 힘든 밤이라면 · 109 자살예방상담전화(24시간)</a>
+    </footer>
+  </section>
+
+  <!-- ===================== 탭 2 · 전송막기 ===================== -->
+  <section class="view" id="view-block" role="tabpanel" aria-label="전송막기" hidden>
+    <header class="page-head">
+      <h2 class="page-title">전송 막기</h2>
+      <p class="page-desc">새벽에 보내고 싶은 그 말, 상대방 대신 여기에 가둬 두는 곳이에요.</p>
+    </header>
+
+    <section class="panel hold-panel" id="hold-panel" aria-label="3분 호흡 타이머">
+      <div class="hold-head">
+        <h3 class="sec-title">3분 호흡 타이머</h3>
+        <span class="hold-state" id="hold-state">숨을 세며 잠깐 멈춰요</span>
+      </div>
+      <div class="hold-ring-wrap" id="hold-ring-wrap">
+        <svg class="hold-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fill" id="hold-ring-fill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="hold-center">
+          <span class="hold-time" id="hold-time">03:00</span>
+          <span class="hold-phase" id="hold-phase">준비됐어요</span>
+        </div>
+      </div>
+      <p class="hold-guide" id="hold-guide">보내고 싶은 마음이 올라올 때, 3분(180초)만 숨을 고르며 기다려 보세요. 파도처럼 들이마시고, 천천히 내쉬어요.</p>
+      <div class="hold-mantra">
+        <span class="hold-mantra-label">어제의 다짐</span>
+        <p class="hold-mantra-text" id="hold-mantra-text">「오늘은 어제의 나보다 조금 더 나를 아껴 주기」</p>
+      </div>
+      <div class="hold-actions">
+        <button type="button" class="primary-btn" id="hold-toggle">3분 호흡 시작</button>
+        <button type="button" class="ghost-btn" id="hold-reset" hidden>처음부터 다시</button>
+      </div>
+    </section>
+
+    <form id="unsent-form" novalidate>
+      <div class="letter-paper">
+        <textarea id="unsent-body" maxlength="1000" placeholder="지금 그 사람에게 보내고 싶은 그 말…&#10;여기에 적으면 여기서 끝나요. 아무에게도 전송되지 않아요." aria-label="가둬 둘 말"></textarea>
+        <div class="paper-foot">
+          <span id="unsent-count">0 / 1000</span>
+          <span class="paper-note">어제의 다짐과 함께 가둬 둬요</span>
+        </div>
+      </div>
+      <p class="safe-note">적은 말은 절대 외부로 전송되지 않고, 이 기기의 「내 비밀 보관함」에만 저장돼요. 실명·연락처·개인정보는 적지 않도록 해 주세요.</p>
+      <button type="submit" class="primary-btn" id="unsent-submit">상대방 대신 여기에 가두기</button>
+    </form>
+
+    <section class="panel" id="vault-panel" aria-label="내 비밀 보관함">
+      <h3 class="sec-title">내 비밀 보관함 <span class="vault-count" id="vault-count">0</span></h3>
+      <p class="sec-desc">상대방에게 보내는 대신 여기에 가둔 말들이에요. 이 기기에만 저장되고, 나만 볼 수 있어요.</p>
+      <ul class="vault-list" id="vault-list"></ul>
+    </section>
+
+    <section class="panel" id="mantra-panel" aria-label="어제의 다짐">
+      <h3 class="sec-title">어제의 다짐 한 줄</h3>
+      <p class="sec-desc">3분 호흡 타이머 옆에 이 문장이 함께 보여요. 나를 지키는 한 줄을 적어 두세요.</p>
+      <form id="mantra-form" class="mantra-form" novalidate>
+        <input id="mantra-input" type="text" maxlength="80" autocomplete="off" placeholder="예: 다시 연락하지 않기. 나를 먼저 아껴 주기." aria-label="어제의 다짐 한 줄">
+        <button type="submit" class="primary-btn" id="mantra-save">다짐 저장</button>
+      </form>
+    </section>
+
+    <footer class="site-foot">
+      <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
+      <a class="foot-help" href="tel:109">많이 힘든 밤이라면 · 109 자살예방상담전화(24시간)</a>
+    </footer>
+  </section>
+
+  <!-- ===================== 탭 3 · 타입 테스트 ===================== -->
+  <section class="view" id="view-test" role="tabpanel" aria-label="타입 테스트" hidden>
+    <header class="page-head">
+      <h2 class="page-title">나의 이별 회복 타입 테스트</h2>
+      <p class="page-desc">6개의 질문으로 알아보는, 내 마음을 회복시키는 나만의 방법이에요.</p>
+    </header>
+
+    <section class="panel test-intro" id="test-intro">
+      <div class="test-intro-emojis" aria-hidden="true"><span>🌙</span><span>🔥</span><span>🫂</span><span>🌱</span></div>
+      <h3 class="test-intro-title">나는 어떻게 회복하는 사람일까요?</h3>
+      <p class="test-intro-desc">정답은 없어요. 지금의 나에게 가장 솔직한 답을 골라 주세요.<br>6문항이면 충분해요 — 약 30초.</p>
+      <div class="test-type-preview" aria-label="4가지 회복 타입">
+        <span class="ttp ttp-dawn">🌙 조용한 새벽 사색형</span>
+        <span class="ttp ttp-spicy">🔥 엽떡 사이다 돌진형</span>
+        <span class="ttp ttp-warm">🫂 따뜻한 공감 위로형</span>
+        <span class="ttp ttp-steady">🌱 묵묵한 일상 회복형</span>
+      </div>
+      <button type="button" class="primary-btn" id="test-start">테스트 시작하기</button>
+      <p class="test-intro-note">결과는 이 기기에만 저장돼요. 친구에게 공유해 보세요!</p>
+    </section>
+
+    <section class="panel test-quiz" id="test-quiz" hidden aria-live="polite">
+      <div class="test-progress-top">
+        <span class="test-progress-no" id="test-progress-text">1 / 6</span>
+        <span class="test-progress-label">나의 이별 회복 타입 테스트</span>
+      </div>
+      <div class="test-progress" role="progressbar" aria-label="테스트 진행" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="test-progress-bar"><i id="test-progress-fill"></i></div>
+      <p class="test-q-no" id="test-q-no">Q1</p>
+      <h3 class="test-q" id="test-q"></h3>
+      <div class="test-options" id="test-options" role="group" aria-label="답변 선택"></div>
+      <div class="test-nav">
+        <button type="button" class="ghost-btn" id="test-prev">← 이전 질문</button>
+        <button type="button" class="link-btn" id="test-quit" hidden>그만두기</button>
+      </div>
+    </section>
+
+    <section class="test-result" id="test-result" hidden aria-live="polite"></section>
+
+    <footer class="site-foot">
+      <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
+      <a class="foot-help" href="tel:109">많이 힘든 밤이라면 · 109 자살예방상담전화(24시간)</a>
+    </footer>
+  </section>
+
+  <!-- ===================== 탭 4 · 나의 D+ ===================== -->
+  <section class="view" id="view-me" role="tabpanel" aria-label="나의 D+" hidden>
+    <header class="page-head">
+      <h2 class="page-title">나의 D+</h2>
+      <p class="page-desc" id="me-desc">천천히 지나가는 날을 세어요.</p>
+    </header>
+
+    <section class="d-card" id="d-card">
+      <div class="d-big"><span class="d-prefix">D+</span><span class="d-num" id="me-dnum">1</span></div>
+      <p class="d-line" id="me-dline">오늘이 그날이에요. 그냥 숨 쉬어도 괜찮아요.</p>
+      <div class="d-meta">
+        <span id="me-kind">연애</span>
+        <span aria-hidden="true">·</span>
+        <span id="me-date">2026-12-22부터</span>
+        <button type="button" class="link-btn" id="profile-edit-btn" aria-expanded="false">날짜·유형 바꾸기</button>
+      </div>
+
+      <form id="profile-form" class="profile-form" hidden novalidate>
+        <fieldset>
+          <legend class="field-label">어떤 이별을 지나고 계신가요?</legend>
+          <div class="onboard-kinds" id="pf-kinds" role="radiogroup" aria-label="이별 유형">
+            <button type="button" class="ob-kind" data-ob-kind="love" role="radio" aria-checked="true">연애</button>
+            <button type="button" class="ob-kind" data-ob-kind="family" role="radio" aria-checked="false">가족</button>
+            <button type="button" class="ob-kind" data-ob-kind="pet" role="radio" aria-checked="false">반려동물</button>
+            <button type="button" class="ob-kind" data-ob-kind="other" role="radio" aria-checked="false">기타</button>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="field-label" for="pf-date">언제 이별하셨나요?</label>
+          <input type="date" id="pf-date" class="onboard-date">
+          <button type="button" class="rough-toggle" id="pf-rough-toggle" aria-expanded="false" aria-controls="pf-rough-chips">정확한 날짜가 기억 안 나요</button>
+          <div class="rough-chips" id="pf-rough-chips" role="group" aria-label="대략적인 기간 고르기" hidden>
+            <button type="button" class="rough-chip" data-rough-days="3" aria-pressed="false">일주일 안</button>
+            <button type="button" class="rough-chip" data-rough-days="30" aria-pressed="false">한 달쯤</button>
+            <button type="button" class="rough-chip" data-rough-days="120" aria-pressed="false">몇 달 전</button>
+            <button type="button" class="rough-chip" data-rough-days="400" aria-pressed="false">1년 넘게</button>
+          </div>
+          <p class="onboard-hint" id="pf-date-hint">오늘까지의 날짜만 고를 수 있어요.</p>
+        </div>
+        <div class="row-btns">
+          <button type="submit" class="primary-btn" id="pf-save">저장</button>
+          <button type="button" class="ghost-btn" id="pf-cancel">닫기</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel thermo-panel" id="thermo-panel" aria-label="회복 온도계">
+      <div class="thermo-head">
+        <h3 class="sec-title">회복 온도계</h3>
+        <div class="thermo-temp"><span id="thermo-temp">10.0</span><small>℃</small></div>
+      </div>
+      <div class="thermo-stage-row"><span class="thermo-stage" id="thermo-stage">차가운 새벽</span><span class="thermo-max">36.5℃까지</span></div>
+      <div class="thermo-bar" id="thermo-bar" role="progressbar" aria-label="회복 온도" aria-valuemin="0" aria-valuemax="36.5" aria-valuenow="10">
+        <div class="thermo-fill" id="thermo-fill"></div>
+        <div class="thermo-thumb" id="thermo-thumb"></div>
+      </div>
+      <div class="thermo-ticks"><span>10℃ 시작</span><span>36.5℃ 건강한 나</span></div>
+      <p class="thermo-msg" id="thermo-msg">방이 아직 차가워요. 작은 루틴 하나면 온기가 올라요.</p>
+      <div class="thermo-breakdown" id="thermo-breakdown"></div>
+    </section>
+
+    <section class="panel" id="tonight-panel" aria-label="오늘 밤 딱 이것만">
+      <h3 class="sec-title">오늘 밤 딱 이것만</h3>
+      <p class="sec-desc" id="tonight-desc">내 마음에 맞춰 고른 작은 루틴 하나예요.</p>
+      <div class="tonight-card" id="tonight-card">
+        <span class="tonight-kicker" id="tonight-kicker">오늘 밤의 한 가지</span>
+        <p class="tonight-text" id="tonight-text"></p>
+        <div class="tonight-actions">
+          <button type="button" class="ghost-btn" id="tonight-shuffle">다른 루틴 보기</button>
+          <button type="button" class="primary-btn" id="tonight-done">해냈어요 +1.0℃</button>
+        </div>
+      </div>
+      <p class="tonight-note" id="tonight-note"></p>
+    </section>
+
+    <section class="panel" id="badge-panel" aria-label="선배 배지 7단계">
+      <h3 class="sec-title">선배 배지 7단계</h3>
+      <div class="me-badge-progress">
+        <div class="bp-head"><span class="bp-current" id="bp-current">아직 첫 배지 전</span><span class="bp-next" id="bp-next"></span></div>
+        <div class="bp-bar" id="bp-bar" role="progressbar" aria-label="선배 배지 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bp-fill" style="width:0%"></i></div>
+        <ol class="bp-steps" id="bp-steps"></ol>
+        <p class="bp-msg">당신은 이만큼의 시간을 또 씩씩하게 견디며 열심히 살아왔어요.</p>
+      </div>
+    </section>
+
+    <section class="panel grad-panel" id="grad-panel">
+      <h3 class="sec-title">후련하게 졸업하기</h3>
+      <p class="sec-desc">당신이 이 방을 다시 찾지 않아도 될 만큼, 온전히 괜찮아지는 것이 우리의 가장 큰 바람이에요.</p>
+      <button type="button" class="grad-open-btn" id="grad-open-btn">저도 이별했어요 졸업하기</button>
+    </section>
+
+    <footer class="site-foot">
+      <span class="foot-brand">다온랩 DAONLAB · 아직 이 별에,</span>
+      <a class="foot-help" href="tel:109">많이 힘든 밤이라면 · 109 자살예방상담전화(24시간)</a>
+    </footer>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="주요 메뉴">
+  <div class="tabbar-inner" role="tablist">
+    <button class="tab" type="button" role="tab" data-tab="today" aria-selected="true">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M7 17.5a5 5 0 0 1 10 0M12 6.2v2.6M5.7 9.6l1.8 1.8M18.3 9.6l-1.8 1.8"/></svg></span>
+      <span>오늘</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="block" aria-selected="false">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6l7-2.5z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></span>
+      <span>전송막기</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="test" aria-selected="false">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.2l1.55 4.25L16.8 10l-4.25 1.55L11 15.8l-1.55-4.25L5.2 10l4.25-1.55L11 4.2z"/><path d="M17.8 14.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z"/></svg></span>
+      <span>타입 테스트</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="me" aria-selected="false">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M8 3.5v4M16 3.5v4M4 10.2h16"/><path d="M12 17s-2.5-1.5-2.5-3.1a1.45 1.45 0 0 1 2.5-.95 1.45 1.45 0 0 1 2.5.95C14.5 15.5 12 17 12 17z"/></svg></span>
+      <span>나의 D+</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===================== 1단계 · 웰컴 안내창 ===================== -->
+<div class="welcome" id="welcome-modal" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-backdrop"></div>
+  <div class="welcome-card">
+    <div class="welcome-body">
+      <div class="welcome-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg>
+      </div>
+      <h2 class="welcome-title" id="welcome-title">'저도 이별했어요'에 오신 걸 환영해요</h2>
+      <p class="welcome-subtitle">아직 이 별에,</p>
+      <p class="welcome-purpose">이곳은 저마다의 이별을 지나온 사람들이 모여
+조용히 위로와 위안을 건네는 작은 밤의 방이에요.
+
+혼자 껴안고 있던 무거운 슬픔을 조금씩 덜어내고,
+당신의 속도로 천천히 마음을 회복해 갈 수 있도록
+우리가 곁에서 불을 켜 두고 있을게요.</p>
+      <ul class="welcome-rules">
+        <li><b>앱 설치 0 · 회원가입 0</b><span>이 링크 하나로 바로 열려요. 적은 마음은 이 기기에만 저장되고, 어디에도 전송되지 않아요.</span></li>
+        <li><b>전송막기 보관함</b><span>보내고 싶은 말은 상대방에게 가지 않고, 나만 보는 비밀 보관함에만 머물러요.</span></li>
+        <li><b>당신의 속도로, 하루 한 가지</b><span>응원 한 줄, 시 한 편, 작은 루틴 하나. 억지로 괜찮은 척하지 않아도 돼요.</span></li>
+        <li><b>너무 힘든 밤엔 혼자 참지 마세요</b><span>마음이 위험하다고 느껴진다면 <a href="tel:109">109</a>(자살예방상담전화 · 24시간) · <a href="tel:119">119</a> · <a href="tel:112">112</a>에 꼭 이야기해 주세요.</span></li>
+      </ul>
+      <p class="welcome-note">이 방은 광고도, 로그인도 없이 조용히 불을 켜 둔 무료 공간이에요.</p>
+    </div>
+    <div class="welcome-foot">
+      <button type="button" class="welcome-btn" id="welcome-ack">이걸 본 당신은, 결국 괜찮아질 거예요</button>
+      <p class="welcome-hint">↑ 위 문장을 눌러 시작해 주세요</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 2단계 · 10초 온보딩 ===================== -->
+<div class="welcome" id="onboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+  <div class="welcome-backdrop"></div>
+  <div class="welcome-card">
+    <div class="welcome-body">
+      <div class="welcome-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg>
+      </div>
+      <p class="onboard-step">2단계 · 당신의 밤에 맞추기</p>
+      <h2 class="welcome-title" id="onboard-title">당신의 밤에 맞춰 둘게요</h2>
+      <p class="onboard-desc">두 가지만 알려 주시면 오늘의 D+, 응원 한 줄, 오늘 밤 루틴을 당신에게 맞춰 둘게요.</p>
+
+      <div class="onboard-q">
+        <p class="onboard-label" id="ob-kind-label">어떤 이별을 지나고 계신가요?</p>
+        <div class="onboard-kinds" id="ob-kinds" role="radiogroup" aria-labelledby="ob-kind-label">
+          <button type="button" class="ob-kind" data-ob-kind="love" role="radio" aria-checked="true">연애</button>
+          <button type="button" class="ob-kind" data-ob-kind="family" role="radio" aria-checked="false">가족</button>
+          <button type="button" class="ob-kind" data-ob-kind="pet" role="radio" aria-checked="false">반려동물</button>
+          <button type="button" class="ob-kind" data-ob-kind="other" role="radio" aria-checked="false">기타</button>
+        </div>
+      </div>
+
+      <div class="onboard-q">
+        <label class="onboard-label" for="ob-date">언제 이별하셨나요?</label>
+        <input type="date" id="ob-date" class="onboard-date">
+        <button type="button" class="rough-toggle" id="ob-rough-toggle" aria-expanded="false" aria-controls="ob-rough-chips">정확한 날짜가 기억 안 나요</button>
+        <div class="rough-chips" id="ob-rough-chips" role="group" aria-label="대략적인 기간 고르기" hidden>
+          <button type="button" class="rough-chip" data-rough-days="3" aria-pressed="false">일주일 안</button>
+          <button type="button" class="rough-chip" data-rough-days="30" aria-pressed="false">한 달쯤</button>
+          <button type="button" class="rough-chip" data-rough-days="120" aria-pressed="false">몇 달 전</button>
+          <button type="button" class="rough-chip" data-rough-days="400" aria-pressed="false">1년 넘게</button>
+        </div>
+        <p class="onboard-hint" id="ob-date-hint">오늘까지의 날짜만 고를 수 있어요.</p>
+      </div>
+    </div>
+    <div class="welcome-foot">
+      <button type="button" class="welcome-btn" id="ob-submit">저도 이별했어요 들어가기</button>
+      <button type="button" class="onboard-later" id="ob-later">나중에 설정할게요 (오늘부터 D+1로 시작)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 오늘의 시 모달 ===================== -->
+<div class="modal" id="poem-modal" hidden role="dialog" aria-modal="true" aria-label="오늘의 시">
+  <div class="modal-backdrop" data-close-poem></div>
+  <div class="modal-sheet poem-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-poem aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <section class="poem-card" aria-label="오늘의 시">
+      <div class="poem-head"><span class="poem-label">오늘의 시</span><span class="poem-no" id="poem-no">1 / 6</span></div>
+      <h3 class="poem-title" id="poem-title"></h3>
+      <p class="poem-body" id="poem-body"></p>
+      <div class="poem-foot">
+        <span class="poem-theme" id="poem-theme"></span>
+        <button type="button" class="poem-next" id="poem-next">다음 시<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></span></button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== 잠 안 오는 밤 모달 ===================== -->
+<div class="modal" id="sleep-modal" hidden role="dialog" aria-modal="true" aria-label="잠 안 오는 밤">
+  <div class="modal-backdrop" data-close-sleep></div>
+  <div class="modal-sheet sleep-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-sleep aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <p class="sleep-kicker">잠 안 오는 밤</p>
+    <h3 class="sleep-title">천천히 숨을 고르고, 오늘을 내려놓아요</h3>
+
+    <div class="bgm-picker" id="bgm-picker">
+      <div class="bgm-picker-head">
+        <span class="bgm-picker-label">잠드는 음악</span>
+        <button type="button" class="bgm-next" id="bgm-next" aria-label="다음 곡">다음 곡<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5 13.5 12 6 18.5z"/><path d="M17.5 5.5v13"/></svg></span></button>
+      </div>
+      <div class="bgm-chips" role="group" aria-label="배경음악 4곡 선택">
+        <button type="button" class="bgm-chip" data-bgm-track="0" aria-pressed="false">새벽 피아노</button>
+        <button type="button" class="bgm-chip" data-bgm-track="1" aria-pressed="false">따뜻한 기타</button>
+        <button type="button" class="bgm-chip" data-bgm-track="2" aria-pressed="false">빗소리와 오르골</button>
+        <button type="button" class="bgm-chip" data-bgm-track="3" aria-pressed="false">달빛 앰비언트</button>
+      </div>
+      <p class="bgm-picker-note">고른 곡은 기억되고, 한 곡이 끝나면 다음 곡으로 조용히 이어져요.</p>
+    </div>
+
+    <div class="voice-card" id="voice-card">
+      <div class="voice-head">
+        <span class="voice-ic" aria-hidden="true">🎧</span>
+        <div class="voice-titles">
+          <b>잠들기 전 목소리 편지</b>
+          <small id="voice-sub">위로 편지 · 1분 10초 · 오늘 하루도 수고했어요</small>
+        </div>
+      </div>
+      <div class="voice-chips" role="group" aria-label="목소리 편지 3종 선택">
+        <button type="button" class="voice-chip" data-voice-track="0" aria-pressed="true">위로 편지</button>
+        <button type="button" class="voice-chip" data-voice-track="1" aria-pressed="false">시 낭독</button>
+        <button type="button" class="voice-chip" data-voice-track="2" aria-pressed="false">밤의 에세이</button>
+      </div>
+      <div class="voice-controls">
+        <button type="button" class="voice-play" id="voice-toggle" aria-pressed="false" aria-label="목소리 편지 재생"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></button>
+        <div class="voice-track" role="progressbar" aria-label="목소리 편지 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="voice-track"><i class="voice-fill" id="voice-fill"></i></div>
+        <span class="voice-time" id="voice-time">남은 1:10</span>
+      </div>
+    </div>
+
+    <div class="breath-wrap">
+      <div class="breath-ball" id="sleep-ball" aria-live="polite">
+        <div class="breath-inner">
+          <span class="sleep-breath-phase" id="sleep-breath-phase">편히 쉬어요</span>
+          <span class="sleep-breath-count" id="sleep-breath-count">4 · 7 · 8</span>
+        </div>
+      </div>
+      <p class="breath-hint" id="sleep-breath-hint">들이마시기 4초 → 멈추기 7초 → 천천히 내쉬기 8초</p>
+      <button type="button" class="ghost-btn sleep-breath-toggle" id="sleep-breath-toggle">4-7-8 호흡 시작</button>
+    </div>
+
+    <div class="sleep-timer">
+      <p class="sleep-opt-label">잠들 시간</p>
+      <div class="sleep-chips sleep-chips-6" role="group" aria-label="수면 타이머 시간 선택">
+        <button type="button" class="sleep-chip" data-sleep-min="5" aria-pressed="false">5분</button>
+        <button type="button" class="sleep-chip" data-sleep-min="10" aria-pressed="true">10분</button>
+        <button type="button" class="sleep-chip" data-sleep-min="15" aria-pressed="false">15분</button>
+        <button type="button" class="sleep-chip" data-sleep-min="30" aria-pressed="false">30분</button>
+        <button type="button" class="sleep-chip" data-sleep-min="45" aria-pressed="false">45분</button>
+        <button type="button" class="sleep-chip" data-sleep-min="60" aria-pressed="false">60분</button>
+      </div>
+      <p class="sleep-opt-label">재생 모드</p>
+      <div class="sleep-chips sleep-chips-3" role="group" aria-label="수면 타이머 재생 모드 선택">
+        <button type="button" class="sleep-chip" data-sleep-mode="music" aria-pressed="true">음악만</button>
+        <button type="button" class="sleep-chip" data-sleep-mode="both" aria-pressed="false">목소리+음악</button>
+        <button type="button" class="sleep-chip" data-sleep-mode="voice" aria-pressed="false">목소리만</button>
+      </div>
+      <div class="sleep-timer-time" id="sleep-timer-time">10:00</div>
+      <button type="button" class="ghost-btn" id="sleep-timer-toggle">10분 수면 타이머 시작</button>
+      <p class="sleep-timer-note" id="sleep-timer-note">타이머가 끝나면 음악과 목소리 편지가 부드럽게 잦아들며 조용히 멈춰요.</p>
+    </div>
+
+    <details class="sleep-details">
+      <summary>수면 팁 5가지<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></span></summary>
+      <ul class="sleep-tips">
+        <li>폰 화면 밝기를 최저로 낮추고, 알림은 잠깐 꺼 두세요.</li>
+        <li>미지근한 물 한 모금으로 목과 마음을 살살 적셔 주세요.</li>
+        <li>떠오르는 생각은 「전송막기」에 적어 두고, 폰은 엎어 두세요.</li>
+        <li>어깨와 턱에 힘을 빼고, 이불 속에서 발끝부터 천천히 힘을 풀어요.</li>
+        <li>잠이 안 와도 괜찮아요. 눈을 감고 쉬는 것만으로 몸은 쉬고 있어요.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ===================== 졸업장 모달 ===================== -->
+<div class="modal grad-modal" id="grad-modal" hidden role="dialog" aria-modal="true" aria-label="저도 이별했어요 졸업식">
+  <div class="modal-backdrop" data-close-grad></div>
+  <div class="modal-sheet grad-sheet">
+    <button type="button" class="icon-btn modal-close" data-close-grad aria-label="닫기">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </button>
+    <p class="grad-kicker">졸업을 축하해요</p>
+    <h3 class="grad-title">당신의 밤을 건너온 기록이에요</h3>
+    <div class="grad-preview-wrap">
+      <img id="grad-preview" alt="저도 이별했어요 졸업장 미리보기" src="">
+    </div>
+    <div class="grad-actions">
+      <a class="grad-save" id="grad-save" download="저도이별했어요_졸업장.png" href="#">졸업장 이미지 저장하기</a>
+      <button type="button" class="ghost-btn" id="grad-share" hidden>이미지 공유하기</button>
+      <p class="grad-canvas-note">버튼을 누르면 졸업장 이미지(PNG)를 저장할 수 있어요. 모바일에서는 이미지를 길게 눌러 저장해도 돼요.</p>
+      <button type="button" class="grad-leave" id="grad-leave"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M14.5 8l4 4-4 4"/><path d="M18.5 12H10"/></svg></span>이 방 나가기</button>
+      <button type="button" class="ghost-btn" id="grad-close">방으로 돌아가기</button>
+    </div>
+    <canvas id="grad-canvas" width="1080" height="1350" hidden></canvas>
+  </div>
+</div>
+
+<!-- ===================== 배웅 화면 ===================== -->
+<div class="farewell-overlay" id="farewell-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="farewell-title">
+  <div class="farewell-inner">
+    <div class="farewell-moon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="fwMoonGrad" cx="36%" cy="34%" r="72%">
+            <stop offset="0%" stop-color="#FBF3DF"/>
+            <stop offset="58%" stop-color="#F1E2BF"/>
+            <stop offset="100%" stop-color="#D9C392"/>
+          </radialGradient>
+          <mask id="fwMoonCut">
+            <rect width="100" height="100" fill="#fff"/>
+            <circle cx="64" cy="36" r="34" fill="#000"/>
+          </mask>
+        </defs>
+        <circle cx="47" cy="53" r="35" fill="url(#fwMoonGrad)" mask="url(#fwMoonCut)"/>
+      </svg>
+    </div>
+    <p class="farewell-kicker">저도 이별했어요</p>
+    <h2 class="farewell-title" id="farewell-title">정말 다 괜찮아지셨군요.</h2>
+    <div class="farewell-rule" aria-hidden="true"></div>
+    <p class="farewell-line">이제 후련하게 잘 지내세요.</p>
+    <p class="farewell-line soft">혹시 다시 마음이 무거운 날이 온다면,<br>이 방은 늘 불을 켜 두고 있을게요.</p>
+    <p class="farewell-hint" id="farewell-hint">오늘까지 걸어온 시간이 참 길고도 단단했어요. 이 링크는 마음이 무거운 친구에게도 건네 주세요.</p>
+    <div class="farewell-actions">
+      <button type="button" class="farewell-reenter" id="farewell-reenter">다시 방으로 들어가기</button>
+      <button type="button" class="farewell-wipe" id="farewell-wipe">기록을 지우고 조용히 나가기</button>
+      <div class="farewell-confirm" id="farewell-confirm" hidden>
+        <p>이 기기에 저장된 보관함·다짐·온도 기록이 모두 지워져요. 되돌릴 수 없어요.</p>
+        <div class="farewell-confirm-btns">
+          <button type="button" class="farewell-reenter" id="farewell-wipe-yes">네, 지우고 나갈게요</button>
+          <button type="button" class="farewell-wipe" id="farewell-wipe-no">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<audio id="bgm" src="audio/bgm.mp3" preload="metadata"></audio>
+<audio id="voice" src="audio/voice_letter.mp3" preload="metadata"></audio>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
