@@ -120,7 +120,15 @@
       bgmOff: false,
       voiceIdx: 0,
       sleepMin: 10,
-      sleepMode: 'music'
+      sleepMode: 'music',
+      // ---- 라운지 (모두 이 기기 localStorage에만 저장) ----
+      loungePosts: [],
+      loungeReacts: {},
+      loungeComments: {},
+      loungeThanks: {},
+      loungeThanksCounts: {},
+      loungeCat: 'all',
+      loungeNickPrefix: ''
     };
   }
   var S = defaultState();
@@ -138,6 +146,12 @@
       }
       if (!Array.isArray(base.vault)) base.vault = [];
       if (!Array.isArray(base.routinesDone)) base.routinesDone = [];
+      if (!Array.isArray(base.loungePosts)) base.loungePosts = [];
+      if (!base.loungeReacts || typeof base.loungeReacts !== 'object') base.loungeReacts = {};
+      if (!base.loungeComments || typeof base.loungeComments !== 'object') base.loungeComments = {};
+      if (!base.loungeThanks || typeof base.loungeThanks !== 'object') base.loungeThanks = {};
+      if (!base.loungeThanksCounts || typeof base.loungeThanksCounts !== 'object') base.loungeThanksCounts = {};
+      if (['all', 'love', 'family', 'pet', 'other'].indexOf(base.loungeCat) < 0) base.loungeCat = 'all';
       S = base;
     } catch (e) { /* 저장소를 쓸 수 없으면 기본값으로 동작 */ }
   }
@@ -168,7 +182,9 @@
     var unsentT = unsentCnt * 1.5;
     var breathT = breathCnt * 1.0;
     var cheerT = cheerCnt * 0.5;
-    var raw = 10 + dBonus + routineT + unsentT + breathT + cheerT + testBonus;
+    var loungeCnt = loungeWarmthCount();
+    var loungeT = round1(Math.min(3.0, loungeCnt * 0.3)); // 라운지 반응·선배 편지 감사 — 소폭(+0.3씩, 최대 +3.0)
+    var raw = 10 + dBonus + routineT + unsentT + breathT + cheerT + testBonus + loungeT;
     var temp = round1(Math.min(36.5, raw));
     var stage;
     if (temp >= 36.5) stage = { id: 'full', label: '36.5℃ 건강한 나', message: '드디어 36.5℃! 당신만의 속도로 여기까지 오셨어요.' };
@@ -189,6 +205,7 @@
         { label: '전송막기 ' + unsentCnt + '회', value: round1(unsentT), zero: unsentCnt === 0 },
         { label: '3분 호흡 ' + breathCnt + '회', value: round1(breathT), zero: breathCnt === 0 },
         { label: '응원 한 줄 ' + cheerCnt + '회', value: round1(cheerT), zero: cheerCnt === 0 },
+        { label: '라운지 온기 ' + loungeCnt + '회', value: loungeT, zero: loungeCnt === 0 },
         { label: '타입 테스트', value: testBonus, zero: !testBonus }
       ]
     };
@@ -1089,10 +1106,565 @@
   }
 
   // ==========================================================================
+  // 탭 2 · 라운지 (미리 담은 마음 20편 · 선배 편지 10통 · 내 글 · 반응 · 댓글)
+  //   - 모든 작성·반응·댓글은 localStorage(이 기기)에만 저장됩니다. 외부 전송 없음.
+  // ==========================================================================
+  var REACTION_KINDS = ['hug', 'empathy', 'pass'];
+  var REACTION_META = {
+    hug: { icon: '🫂', label: '안아드려요' },
+    empathy: { icon: '💛', label: '공감해요' },
+    pass: { icon: '🌙', label: '지나가세요' }
+  };
+  var MAX_POST_CHARS = 800;
+  var MAX_COMMENT_CHARS = 300;
+  var SEED_POST_MAP = {};
+  var SEED_COMMENT_MAP = {};
+  var PROF_RES = [];
+  (function () {
+    var sp = D.seedPosts || [];
+    for (var i = 0; i < sp.length; i++) SEED_POST_MAP[sp[i].key] = sp[i];
+    var sc = D.seedComments || [];
+    for (var j = 0; j < sc.length; j++) {
+      if (!SEED_COMMENT_MAP[sc[j].post_key]) SEED_COMMENT_MAP[sc[j].post_key] = [];
+      SEED_COMMENT_MAP[sc[j].post_key].push(sc[j]);
+    }
+    var pp = D.profanityPatterns || [];
+    for (var k = 0; k < pp.length; k++) {
+      try { PROF_RES.push(new RegExp(pp[k], 'i')); } catch (e) {}
+    }
+  })();
+  var PHONE_RE = /(^|[^\d])(0\d{1,2})[-. ]?(\d{3,4})[-. ]?(\d{4})(?!\d)/g;
+  var EMAIL_RE = /([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g;
+
+  var loungeUi = { openComments: {}, confirmDelete: '', crisisNotes: {} };
+  var editingPostId = '';
+  var postKind = 'love';
+  var postEmotion = '';
+  var postCrisisAcked = false;
+
+  function loungeWarmthCount() {
+    var n = 0, k, r, i;
+    for (k in S.loungeReacts) {
+      if (!Object.prototype.hasOwnProperty.call(S.loungeReacts, k)) continue;
+      r = S.loungeReacts[k];
+      if (!r) continue;
+      for (i = 0; i < REACTION_KINDS.length; i++) if (r[REACTION_KINDS[i]]) n++;
+    }
+    for (k in S.loungeThanks) {
+      if (Object.prototype.hasOwnProperty.call(S.loungeThanks, k) && S.loungeThanks[k]) n++;
+    }
+    return n;
+  }
+
+  function profanityHit(text) {
+    var low = String(text || '').toLowerCase();
+    for (var i = 0; i < PROF_RES.length; i++) {
+      if (PROF_RES[i].test(low)) return true;
+    }
+    return false;
+  }
+
+  // 전화번호·이메일 마스킹 + 연락처/SNS 힌트 + 위기 키워드 감지 (app.py scan_text와 동일 규칙)
+  function scanLoungeText(text) {
+    var warnings = [];
+    var masked = String(text || '');
+    if (masked.match(EMAIL_RE)) {
+      warnings.push('이메일처럼 보이는 주소는 안전하게 가렸어요.');
+      masked = masked.replace(EMAIL_RE, function (m, local, domain) {
+        var head = local.length > 2 ? local.slice(0, 2) : '';
+        return head + '***@' + domain;
+      });
+    }
+    if (masked.match(PHONE_RE)) {
+      warnings.push('전화번호처럼 보이는 숫자는 가운데를 가렸어요.');
+      masked = masked.replace(PHONE_RE, function (m, pre, a, b, c) { return pre + a + '-****-' + c; });
+    }
+    var low = masked.toLowerCase();
+    var contacts = D.contactHintWords || [];
+    for (var i = 0; i < contacts.length; i++) {
+      if (low.indexOf(contacts[i]) >= 0) {
+        warnings.push('연락처·SNS·계좌처럼 보이는 이야기는 밖으로 새어 나갈 수 있어요. 한 번만 더 살펴봐 주세요.');
+        break;
+      }
+    }
+    var crisisHit = false;
+    var ck = D.crisisKeywords || [];
+    for (var j = 0; j < ck.length; j++) {
+      if (low.indexOf(ck[j]) >= 0) { crisisHit = true; break; }
+    }
+    return { masked: masked, warnings: warnings, crisis: crisisHit };
+  }
+
+  function loungeNickname() {
+    if (!S.loungeNickPrefix) {
+      var arr = D.nickPrefixes || [];
+      S.loungeNickPrefix = arr.length ? arr[Math.floor(Math.random() * arr.length)] : '조용한달';
+      save();
+    }
+    return S.loungeNickPrefix + computeDDay();
+  }
+
+  function seniorBadgeFor(dDay) {
+    var list = D.stageBadges || [];
+    var d = Number(dDay) || 0;
+    for (var i = 0; i < list.length; i++) if (d >= list[i].minDay) return list[i];
+    return null;
+  }
+
+  function emotionMeta(key) {
+    var arr = D.emotions || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].key === key) return arr[i];
+    return null;
+  }
+
+  function ownPostById(id) {
+    var arr = S.loungePosts || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+
+  function myReact(key, kind) {
+    return !!(S.loungeReacts && S.loungeReacts[key] && S.loungeReacts[key][kind]);
+  }
+  function reactionCount(key, kind) {
+    var base = 0;
+    var seed = SEED_POST_MAP[key];
+    if (seed && seed.reactions) base = Number(seed.reactions[kind]) || 0;
+    else if (ownPostById(key)) base = (kind === 'hug') ? 1 : 0; // 새 글은 '저도 이별했어요'가 먼저 안아 드려요
+    return base + (myReact(key, kind) ? 1 : 0);
+  }
+  function commentTotal(key) {
+    return ((SEED_COMMENT_MAP[key] || []).length) + ((S.loungeComments[key] || []).length);
+  }
+
+  function timeAgoFromHours(h) {
+    h = Number(h) || 0;
+    if (h < 1) return '방금 전';
+    if (h < 24) return Math.max(1, Math.round(h)) + '시간 전';
+    return Math.round(h / 24) + '일 전';
+  }
+  function timeAgoFromIso(iso) {
+    var t = new Date(iso).getTime();
+    if (!isFinite(t)) return '';
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return '방금 전';
+    if (mins < 60) return mins + '분 전';
+    var hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs + '시간 전';
+    return Math.round(hrs / 24) + '일 전';
+  }
+
+  function buildLoungeList() {
+    var cat = S.loungeCat || 'all';
+    var out = [];
+    var ups = (S.loungePosts || []).slice().sort(function (a, b) {
+      return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0);
+    });
+    for (var i = 0; i < ups.length; i++) {
+      if (cat !== 'all' && ups[i].category !== cat) continue;
+      out.push({ key: ups[i].id, own: true, data: ups[i] });
+    }
+    var seeds = (D.seedPosts || []).slice().sort(function (a, b) {
+      return (a.hours_ago || 0) - (b.hours_ago || 0);
+    });
+    for (var j = 0; j < seeds.length; j++) {
+      if (cat !== 'all' && seeds[j].category !== cat) continue;
+      out.push({ key: seeds[j].key, own: false, data: seeds[j] });
+    }
+    return out;
+  }
+
+  function buildCrisisNode(extraCls) {
+    var h = D.crisisHelp || {};
+    var box = el('div', 'crisis-box' + (extraCls ? ' ' + extraCls : ''));
+    box.appendChild(el('p', 'crisis-title', h.title || '많이 힘든 밤이구나 싶어요'));
+    box.appendChild(el('p', 'crisis-msg', h.message || ''));
+    var lines = el('div', 'crisis-lines');
+    var arr = h.lines || [];
+    for (var i = 0; i < arr.length; i++) {
+      var a = el('a', 'crisis-line', null);
+      a.href = arr[i].tel || ('tel:' + arr[i].number);
+      a.appendChild(el('span', null, arr[i].number + ' · ' + arr[i].label));
+      a.appendChild(el('b', null, '전화하기'));
+      lines.appendChild(a);
+    }
+    box.appendChild(lines);
+    return box;
+  }
+
+  function buildCommentItem(key, c, isOwn) {
+    var li = el('li', 'cmt-item');
+    var head = el('div', 'cmt-head');
+    head.appendChild(el('span', 'cmt-nick', c.nickname));
+    if (!isOwn) {
+      var b = seniorBadgeFor(c.d_day);
+      if (b) head.appendChild(el('span', 'lc-badge b-' + b.id, b.label));
+      head.appendChild(el('span', 'cmt-day', dLabel(c.d_day)));
+    }
+    head.appendChild(el('span', 'cmt-time', isOwn ? timeAgoFromIso(c.at) : timeAgoFromHours(c.hours_ago || 0)));
+    if (isOwn) {
+      var del = el('button', 'cmt-del', '삭제');
+      del.type = 'button';
+      del.setAttribute('data-act', 'del-comment');
+      del.setAttribute('data-id', c.id);
+      head.appendChild(del);
+    }
+    li.appendChild(head);
+    li.appendChild(el('p', 'cmt-body', c.body));
+    return li;
+  }
+
+  function buildCommentsInner(key) {
+    var box = el('div', 'lc-comments-inner');
+    var seedList = (SEED_COMMENT_MAP[key] || []).slice().sort(function (a, b) {
+      return (a.hours_ago || 0) - (b.hours_ago || 0);
+    });
+    var mine = S.loungeComments[key] || [];
+    if (!seedList.length && !mine.length) {
+      box.appendChild(el('p', 'cmt-empty', '아직 한마디가 없어요. 가장 먼저 따뜻한 말을 건네 보세요.'));
+    }
+    if (seedList.length || mine.length) {
+      var list = el('ul', 'cmt-list');
+      for (var i = 0; i < seedList.length; i++) list.appendChild(buildCommentItem(key, seedList[i], false));
+      for (var j = 0; j < mine.length; j++) list.appendChild(buildCommentItem(key, mine[j], true));
+      box.appendChild(list);
+    }
+    var form = el('form', 'cmt-form');
+    form.setAttribute('novalidate', '');
+    form.setAttribute('data-cmt-form', key);
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = MAX_COMMENT_CHARS;
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('placeholder', '짧고 따뜻한 한마디를 남겨 주세요');
+    inp.setAttribute('aria-label', '댓글 입력');
+    var sb = el('button', null, '등록');
+    sb.type = 'submit';
+    form.appendChild(inp);
+    form.appendChild(sb);
+    box.appendChild(form);
+    if (loungeUi.crisisNotes[key]) box.appendChild(buildCrisisNode('cmt-crisis'));
+    return box;
+  }
+
+  function buildPostCard(entry) {
+    var d = entry.data, key = entry.key;
+    var card = el('article', 'lounge-card' + (entry.own ? ' is-own' : ''));
+    card.setAttribute('data-key', key);
+
+    var head = el('div', 'lc-head');
+    var who = el('div', 'lc-who');
+    who.appendChild(el('span', 'lc-nick', d.nickname));
+    if (entry.own) {
+      who.appendChild(el('span', 'lc-own-tag', '나'));
+    } else {
+      var b = seniorBadgeFor(d.d_day);
+      if (b) who.appendChild(el('span', 'lc-badge b-' + b.id, b.label));
+      if (d.is_seed) who.appendChild(el('span', 'lc-seed', '✦ 미리 담은 마음'));
+    }
+    head.appendChild(who);
+    head.appendChild(el('span', 'lc-time', entry.own ? timeAgoFromIso(d.at) : timeAgoFromHours(d.hours_ago || 0)));
+    card.appendChild(head);
+
+    var meta = el('div', 'lc-meta');
+    meta.appendChild(el('span', 'lc-cat', D.kinds[d.category] || '기타'));
+    meta.appendChild(el('span', 'lc-day', dLabel(d.d_day)));
+    var em = d.emotion ? emotionMeta(d.emotion) : null;
+    if (em) {
+      var emEl = el('span', 'lc-emo', em.label);
+      emEl.style.color = em.color;
+      emEl.style.borderColor = em.color + '66';
+      meta.appendChild(emEl);
+    }
+    card.appendChild(meta);
+
+    var body = el('p', 'lc-body', d.body);
+    if (entry.own && d.updatedAt) body.appendChild(el('span', 'lc-edited', '(수정됨)'));
+    card.appendChild(body);
+
+    var acts = el('div', 'lc-actions');
+    for (var i = 0; i < REACTION_KINDS.length; i++) {
+      var kind = REACTION_KINDS[i];
+      var metaR = REACTION_META[kind];
+      var cnt = reactionCount(key, kind);
+      var btn = el('button', 'react-btn', null);
+      btn.type = 'button';
+      btn.setAttribute('data-react', kind);
+      btn.setAttribute('aria-pressed', String(myReact(key, kind)));
+      btn.setAttribute('aria-label', metaR.label + ' ' + cnt);
+      btn.appendChild(el('span', 'rb-ic', metaR.icon));
+      btn.appendChild(el('span', null, metaR.label));
+      btn.appendChild(el('b', null, String(cnt)));
+      acts.appendChild(btn);
+    }
+    var cbtn = el('button', 'lc-comment-toggle', null);
+    cbtn.type = 'button';
+    cbtn.setAttribute('data-act', 'comments');
+    cbtn.setAttribute('aria-expanded', String(!!loungeUi.openComments[key]));
+    cbtn.appendChild(el('span', null, '💬'));
+    cbtn.appendChild(el('span', null, '댓글 ' + commentTotal(key)));
+    acts.appendChild(cbtn);
+    card.appendChild(acts);
+
+    if (entry.own) {
+      var own = el('div', 'lc-own');
+      var eb = el('button', null, '수정');
+      eb.type = 'button'; eb.setAttribute('data-act', 'edit');
+      var db = el('button', null, '삭제');
+      db.type = 'button'; db.setAttribute('data-act', 'delete');
+      own.appendChild(eb); own.appendChild(db);
+      card.appendChild(own);
+      if (loungeUi.confirmDelete === key) {
+        var cf = el('div', 'lc-confirm');
+        cf.appendChild(el('p', null, '이 글을 지울까요? 지운 글은 되돌릴 수 없어요.'));
+        var cb = el('div', 'lc-confirm-btns');
+        var yes = el('button', null, '지우기');
+        yes.type = 'button'; yes.setAttribute('data-act', 'delete-yes');
+        var no = el('button', null, '취소');
+        no.type = 'button'; no.setAttribute('data-act', 'delete-no');
+        cb.appendChild(yes); cb.appendChild(no);
+        cf.appendChild(cb);
+        card.appendChild(cf);
+      }
+    }
+
+    var cwrap = el('div', 'lc-comments');
+    cwrap.hidden = !loungeUi.openComments[key];
+    cwrap.appendChild(buildCommentsInner(key));
+    card.appendChild(cwrap);
+    return card;
+  }
+
+  function renderLounge() {
+    var box = $('lounge-list');
+    if (!box) return;
+    var chips = document.querySelectorAll('.lf-chip[data-cat]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', String(chips[i].getAttribute('data-cat') === (S.loungeCat || 'all')));
+    }
+    box.innerHTML = '';
+    var entries = buildLoungeList();
+    if (!entries.length) {
+      box.appendChild(el('p', 'lounge-empty', '이 유형에는 아직 사연이 없어요. 첫 마음 한 조각을 남겨 볼까요?'));
+      return;
+    }
+    for (var j = 0; j < entries.length; j++) box.appendChild(buildPostCard(entries[j]));
+  }
+
+  function toggleReaction(key, kind, btn) {
+    if (REACTION_KINDS.indexOf(kind) < 0) return;
+    if (!S.loungeReacts[key]) S.loungeReacts[key] = {};
+    if (S.loungeReacts[key][kind]) delete S.loungeReacts[key][kind];
+    else S.loungeReacts[key][kind] = true;
+    if (!Object.keys(S.loungeReacts[key]).length) delete S.loungeReacts[key];
+    save();
+    var active = myReact(key, kind);
+    var cnt = reactionCount(key, kind);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-label', REACTION_META[kind].label + ' ' + cnt);
+    var bEl = btn.querySelector('b');
+    if (bEl) bEl.textContent = String(cnt);
+    renderWarmth();
+    var w = computeWarmth();
+    if (active) toast(REACTION_META[kind].icon + ' ' + REACTION_META[kind].label + ' 마음을 전했어요 · 회복 온도 ' + w.temp.toFixed(1) + '℃');
+    else toast(REACTION_META[kind].label + ' 반응을 풀었어요.');
+  }
+
+  function submitComment(key, form) {
+    var inp = form.querySelector('input');
+    var raw = String((inp && inp.value) || '').replace(/\r\n/g, '\n').trim();
+    if (!raw) { toast('한마디를 적어 주세요.'); if (inp) inp.focus(); return; }
+    if (raw.length > MAX_COMMENT_CHARS) raw = raw.slice(0, MAX_COMMENT_CHARS);
+    if (profanityHit(raw)) { toast(D.blockedMessage || '비방·욕설 표현은 자동 차단돼요.'); return; }
+    var sc = scanLoungeText(raw);
+    if (!S.loungeComments[key]) S.loungeComments[key] = [];
+    S.loungeComments[key].push({
+      id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      nickname: loungeNickname(),
+      dDay: computeDDay(),
+      body: sc.masked,
+      at: new Date().toISOString()
+    });
+    save();
+    loungeUi.openComments[key] = true;
+    if (sc.crisis) loungeUi.crisisNotes[key] = true;
+    renderLounge();
+    if (sc.crisis) toast('많이 힘든 밤이면 109로 꼭 전화해 주세요. 한마디는 남겨 두었어요.');
+    else if (sc.warnings.length) toast(sc.warnings[0]);
+    else toast('따뜻한 한마디를 남겼어요.');
+  }
+
+  function submitPost() {
+    var ta = $('post-body');
+    var warn = $('post-warn');
+    warn.hidden = true; warn.textContent = '';
+    var raw = String(ta.value || '').replace(/\r\n/g, '\n').trim();
+    if (raw.length < 2) {
+      warn.textContent = '마음을 한 줄만 더 적어 주세요. (2자 이상)';
+      warn.hidden = false;
+      ta.focus();
+      return;
+    }
+    if (raw.length > MAX_POST_CHARS) raw = raw.slice(0, MAX_POST_CHARS);
+    if (profanityHit(raw)) {
+      var bm = D.blockedMessage || '비방·욕설 표현은 자동 차단돼요. 따뜻한 말로 다시 적어 주세요.';
+      warn.textContent = bm; warn.hidden = false;
+      toast(bm);
+      return;
+    }
+    var sc = scanLoungeText(raw);
+    if (sc.crisis && !postCrisisAcked) {
+      $('post-crisis').hidden = false;
+      postCrisisAcked = true;
+      $('post-submit').textContent = editingPostId ? '이대로 수정 저장' : '이대로 남기기';
+      try { $('post-crisis').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      toast('잠깐, 많이 힘든 밤이구나 싶어요. 아래 번호도 꼭 기억해 주세요.');
+      return;
+    }
+    var now = new Date().toISOString();
+    var wasEdit = !!editingPostId;
+    if (editingPostId) {
+      var p = ownPostById(editingPostId);
+      if (p) {
+        p.category = postKind;
+        p.emotion = postEmotion;
+        p.body = sc.masked;
+        p.updatedAt = now;
+      }
+    } else {
+      S.loungePosts.unshift({
+        id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        nickname: loungeNickname(),
+        category: postKind,
+        emotion: postEmotion,
+        body: sc.masked,
+        dDay: computeDDay(),
+        at: now,
+        updatedAt: ''
+      });
+    }
+    if (S.loungeCat !== 'all' && S.loungeCat !== postKind) S.loungeCat = 'all';
+    save();
+    closeModal('post-modal');
+    editingPostId = '';
+    renderLounge();
+    renderWarmth();
+    renderToday();
+    if (sc.crisis) toast('마음은 잘 남겼어요. 힘들면 109로 꼭 전화해 주세요.');
+    else if (sc.warnings.length) toast(sc.warnings[0]);
+    else toast(wasEdit ? '글을 다듬었어요.' : '마음 한 조각을 남겼어요. 이 기기에만 저장돼요.');
+  }
+
+  function deleteOwnPost(id) {
+    var arr = S.loungePosts || [];
+    for (var i = arr.length - 1; i >= 0; i--) if (arr[i].id === id) arr.splice(i, 1);
+    if (S.loungeReacts) delete S.loungeReacts[id];
+    if (S.loungeComments) delete S.loungeComments[id];
+    delete loungeUi.crisisNotes[id];
+    loungeUi.confirmDelete = '';
+    save();
+    renderLounge();
+    renderWarmth();
+    toast('글을 지웠어요.');
+  }
+
+  function syncPostKinds() {
+    var btns = document.querySelectorAll('#post-kinds .pk-chip[data-post-kind]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-checked', String(btns[i].getAttribute('data-post-kind') === postKind));
+    }
+  }
+  function syncPostEmotions() {
+    var btns = document.querySelectorAll('#post-emotions .pk-chip[data-post-emotion]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-checked', String(btns[i].getAttribute('data-post-emotion') === postEmotion));
+    }
+  }
+  function updatePostCount() {
+    var ta = $('post-body');
+    var elC = $('post-count');
+    if (ta && elC) elC.textContent = String(ta.value.length) + ' / ' + MAX_POST_CHARS;
+  }
+  function openPostModal(editId) {
+    var post = editId ? ownPostById(editId) : null;
+    editingPostId = post ? post.id : '';
+    postKind = post ? post.category : (S.kind || 'love');
+    postEmotion = post ? (post.emotion || '') : '';
+    postCrisisAcked = false;
+    $('post-kicker').textContent = post ? '라운지 · 내 글 고치기' : '라운지 · 글쓰기';
+    $('post-modal-title').textContent = post ? '내가 남긴 마음을 다듬어요' : '오늘의 마음을 한 조각 남겨요';
+    $('post-submit').textContent = post ? '수정 저장' : '마음 남기기';
+    $('post-body').value = post ? post.body : '';
+    $('post-warn').hidden = true; $('post-warn').textContent = '';
+    $('post-crisis').hidden = true;
+    syncPostKinds();
+    syncPostEmotions();
+    updatePostCount();
+    openModal('post-modal');
+    try { $('post-body').focus(); } catch (e) {}
+  }
+  function closePostModal() {
+    closeModal('post-modal');
+    editingPostId = '';
+  }
+
+  // ---- 선배 편지 10통 ----
+  function myThanks(key) { return !!(S.loungeThanks && S.loungeThanks[key]); }
+  function thanksCount(key) { return Number(S.loungeThanksCounts[key]) || 0; }
+  function renderLetters() {
+    var box = $('letters-list');
+    if (!box) return;
+    box.innerHTML = '';
+    var arr = D.seedLetters || [];
+    for (var i = 0; i < arr.length; i++) {
+      var L = arr[i];
+      var card = el('article', 'letter-card');
+      card.setAttribute('data-letter', L.key);
+      var head = el('div', 'lc-who');
+      head.appendChild(el('span', 'lc-nick', L.nickname));
+      var b = seniorBadgeFor(L.d_day);
+      if (b) head.appendChild(el('span', 'lc-badge b-' + b.id, b.label));
+      head.appendChild(el('span', 'letter-day', dLabel(L.d_day)));
+      card.appendChild(head);
+      card.appendChild(el('p', 'letter-body', L.body));
+      var tb = el('button', 'thanks-btn', null);
+      tb.type = 'button';
+      tb.setAttribute('data-letter-thanks', L.key);
+      tb.setAttribute('aria-pressed', String(myThanks(L.key)));
+      tb.setAttribute('aria-label', L.nickname + ' 선배 편지에 이 말 덕분에 오늘 버텼어요 남기기');
+      tb.appendChild(el('span', null, '🤍 이 말 덕분에 오늘 버텼어요'));
+      tb.appendChild(el('b', null, String(thanksCount(L.key))));
+      card.appendChild(tb);
+      box.appendChild(card);
+    }
+  }
+  function openLetters() {
+    renderLetters();
+    openModal('letters-modal');
+  }
+  function toggleLetterThanks(key, btn) {
+    var on = !myThanks(key);
+    if (on) {
+      S.loungeThanks[key] = true;
+      S.loungeThanksCounts[key] = thanksCount(key) + 1;
+    } else {
+      delete S.loungeThanks[key];
+      S.loungeThanksCounts[key] = Math.max(0, thanksCount(key) - 1);
+    }
+    save();
+    btn.setAttribute('aria-pressed', String(on));
+    var bEl = btn.querySelector('b');
+    if (bEl) bEl.textContent = String(thanksCount(key));
+    renderWarmth();
+    if (on) toast('이 말 덕분에 오늘 버텼어요 · 마음이 한 칸 따뜻해졌어요.');
+    else toast('반응을 풀었어요.');
+  }
+
+  // ==========================================================================
   // 모달 · 배웅 화면
   // ==========================================================================
   function anyOverlayOpen() {
-    var ids = ['welcome-modal', 'onboard-modal', 'poem-modal', 'sleep-modal', 'grad-modal', 'farewell-overlay'];
+    var ids = ['welcome-modal', 'onboard-modal', 'poem-modal', 'letters-modal', 'post-modal', 'sleep-modal', 'grad-modal', 'farewell-overlay'];
     for (var i = 0; i < ids.length; i++) {
       var elm = $(ids[i]);
       if (elm && !elm.hidden) return true;
@@ -1545,7 +2117,7 @@
   // ==========================================================================
   // 탭 · 라우팅 · 전체 렌더
   // ==========================================================================
-  var TABS = ['today', 'block', 'test', 'me'];
+  var TABS = ['today', 'lounge', 'block', 'test', 'me'];
   function switchTab(tab, skipHash) {
     if (TABS.indexOf(tab) < 0) tab = 'today';
     for (var i = 0; i < TABS.length; i++) {
@@ -1555,6 +2127,7 @@
       if (b) b.setAttribute('aria-selected', String(TABS[i] === tab));
     }
     if (tab === 'today') renderToday();
+    else if (tab === 'lounge') renderLounge();
     else if (tab === 'block') { renderVault(); renderMantra(); renderHoldUI(); updateUnsentCount(); }
     else if (tab === 'test') syncTestView();
     else if (tab === 'me') { renderMe(); renderWarmth(); renderTonight(); renderBadges(); }
@@ -1565,6 +2138,7 @@
   }
   function renderAll() {
     renderToday();
+    renderLounge();
     renderWarmth();
     renderMe();
     renderTonight();
@@ -1601,6 +2175,126 @@
     $('bgm-toggle').addEventListener('click', toggleBgm);
     $('sleep-open').addEventListener('click', function () { openSleep(); });
     $('sleep-open-2').addEventListener('click', function () { openSleep(); });
+
+    // 라운지 (탭 2)
+    $('letters-open').addEventListener('click', openLetters);
+    $('post-open').addEventListener('click', function () { openPostModal(''); });
+    var loungeChips = document.querySelectorAll('.lf-chip[data-cat]');
+    for (var lc = 0; lc < loungeChips.length; lc++) {
+      (function (chip) {
+        chip.addEventListener('click', function () {
+          S.loungeCat = chip.getAttribute('data-cat') || 'all';
+          save();
+          renderLounge();
+        });
+      })(loungeChips[lc]);
+    }
+    var closeLetters = document.querySelectorAll('[data-close-letters]');
+    for (var cl = 0; cl < closeLetters.length; cl++) closeLetters[cl].addEventListener('click', function () { closeModal('letters-modal'); });
+    var closePosts = document.querySelectorAll('[data-close-post]');
+    for (var cp = 0; cp < closePosts.length; cp++) closePosts[cp].addEventListener('click', closePostModal);
+    $('post-cancel').addEventListener('click', closePostModal);
+    $('post-body').addEventListener('input', updatePostCount);
+    $('post-form').addEventListener('submit', function (e) { e.preventDefault(); submitPost(); });
+    $('letters-list').addEventListener('click', function (e) {
+      var root = this;
+      var t = e.target;
+      while (t && t !== root && !(t.getAttribute && t.getAttribute('data-letter-thanks'))) t = t.parentNode;
+      if (!t || t === root) return;
+      toggleLetterThanks(t.getAttribute('data-letter-thanks'), t);
+    });
+    // 글쓰기 모달: 감정 칩 생성 · 유형 칩 · 위기 안내 채우기
+    var emBox = $('post-emotions');
+    if (emBox) {
+      emBox.innerHTML = '';
+      var ems = D.emotions || [];
+      for (var e = 0; e < ems.length; e++) {
+        (function (emo) {
+          var b = el('button', 'pk-chip pk-emo', emo.label);
+          b.type = 'button';
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', 'false');
+          b.setAttribute('data-post-emotion', emo.key);
+          b.addEventListener('click', function () {
+            postEmotion = (postEmotion === emo.key) ? '' : emo.key;
+            syncPostEmotions();
+          });
+          emBox.appendChild(b);
+        })(ems[e]);
+      }
+    }
+    var postKindChips = document.querySelectorAll('#post-kinds .pk-chip[data-post-kind]');
+    for (var pk2 = 0; pk2 < postKindChips.length; pk2++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          postKind = btn.getAttribute('data-post-kind') || 'love';
+          syncPostKinds();
+        });
+      })(postKindChips[pk2]);
+    }
+    var ch = D.crisisHelp || {};
+    if ($('post-crisis-title')) $('post-crisis-title').textContent = ch.title || '';
+    if ($('post-crisis-msg')) $('post-crisis-msg').textContent = ch.message || '';
+    var pcl = $('post-crisis-lines');
+    if (pcl) {
+      pcl.innerHTML = '';
+      var chl = ch.lines || [];
+      for (var ci2 = 0; ci2 < chl.length; ci2++) {
+        var ca = el('a', 'crisis-line', null);
+        ca.href = chl[ci2].tel || ('tel:' + chl[ci2].number);
+        ca.appendChild(el('span', null, chl[ci2].number + ' · ' + chl[ci2].label));
+        ca.appendChild(el('b', null, '전화하기'));
+        pcl.appendChild(ca);
+      }
+    }
+    // 라운지 목록 (반응 · 댓글 보기 · 수정 · 삭제) — 이벤트 위임
+    $('lounge-list').addEventListener('click', function (e) {
+      var listRoot = this;
+      var t = e.target;
+      while (t && t !== listRoot && !(t.getAttribute && (t.getAttribute('data-react') || t.getAttribute('data-act')))) t = t.parentNode;
+      if (!t || t === listRoot) return;
+      var card = t;
+      while (card && card !== listRoot && !(card.classList && card.classList.contains('lounge-card'))) card = card.parentNode;
+      if (!card || card === listRoot) return;
+      var key = card.getAttribute('data-key');
+      var reactKind = t.getAttribute('data-react');
+      if (reactKind) { toggleReaction(key, reactKind, t); return; }
+      var act = t.getAttribute('data-act');
+      if (act === 'comments') {
+        loungeUi.openComments[key] = !loungeUi.openComments[key];
+        var cw = card.querySelector('.lc-comments');
+        if (cw) cw.hidden = !loungeUi.openComments[key];
+        t.setAttribute('aria-expanded', String(!!loungeUi.openComments[key]));
+        if (loungeUi.openComments[key]) {
+          var ci = card.querySelector('.lc-comments input');
+          if (ci) { try { ci.focus(); } catch (err) {} }
+        }
+      } else if (act === 'edit') {
+        openPostModal(key);
+      } else if (act === 'delete') {
+        loungeUi.confirmDelete = key;
+        renderLounge();
+      } else if (act === 'delete-no') {
+        loungeUi.confirmDelete = '';
+        renderLounge();
+      } else if (act === 'delete-yes') {
+        deleteOwnPost(key);
+      } else if (act === 'del-comment') {
+        var cid = t.getAttribute('data-id');
+        var clist = S.loungeComments[key];
+        if (!clist) return;
+        for (var di = clist.length - 1; di >= 0; di--) if (clist[di].id === cid) clist.splice(di, 1);
+        save();
+        renderLounge();
+        toast('댓글을 지웠어요.');
+      }
+    });
+    $('lounge-list').addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || !f.getAttribute || !f.getAttribute('data-cmt-form')) return;
+      e.preventDefault();
+      submitComment(f.getAttribute('data-cmt-form'), f);
+    });
 
     // 웰컴 · 온보딩
     $('welcome-ack').addEventListener('click', function () {
@@ -1855,6 +2549,8 @@
       if (e.key !== 'Escape' && e.keyCode !== 27) return;
       if (!$('sleep-modal').hidden) { closeModal('sleep-modal'); return; }
       if (!$('grad-modal').hidden) { closeModal('grad-modal'); return; }
+      if (!$('letters-modal').hidden) { closeModal('letters-modal'); return; }
+      if (!$('post-modal').hidden) { closePostModal(); return; }
       if (!$('poem-modal').hidden) { closeModal('poem-modal'); return; }
       if (!$('farewell-overlay').hidden) { closeFarewell(); return; }
     });
