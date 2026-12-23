@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#1f2937">
 <title>유니원 복붙판</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(29,78,216,.16); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(31,41,55,.14); }
 html, body { margin: 0; padding: 0; }
 body {
-  background: #f4f6fb; color: #17203a; font-size: 17px; line-height: 1.4;
+  background: #f6f6f4; color: #1b1b1b; font-size: 17px; line-height: 1.4;
   font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, "Noto Sans CJK KR", sans-serif;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
@@ -35,48 +35,48 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 .lock-card {
   width: 100%; max-width: 430px; background: #ffffff; border-radius: 24px;
   padding: 34px 24px 26px; text-align: center;
-  box-shadow: 0 12px 34px rgba(23,32,58,.11);
+  box-shadow: 0 12px 34px rgba(23,32,58,.08);
 }
-.lock-card h1 { font-size: 26px; margin: 6px 0 6px; letter-spacing: -0.5px; font-weight: 800; }
-.sub { color: #6b7591; font-size: 15px; margin: 0 0 22px; }
+.lock-card h1 { font-size: 25px; margin: 6px 0 6px; letter-spacing: -0.5px; font-weight: 800; }
+.sub { color: #7c7c78; font-size: 15px; margin: 0 0 22px; }
 #pin {
   width: 100%; height: 60px; font-size: 24px; padding: 0 16px; text-align: center;
-  letter-spacing: 5px; border: 2px solid #cfd7ea; border-radius: 15px;
-  background: #fbfcff; color: #17203a; outline: none; -webkit-appearance: none; appearance: none;
+  letter-spacing: 5px; border: 1.5px solid #d5d5d1; border-radius: 14px;
+  background: #fbfbfa; color: #1b1b1b; outline: none; -webkit-appearance: none; appearance: none;
 }
-#pin:focus { border-color: #2f6fed; background: #ffffff; }
+#pin:focus { border-color: #2f5fc4; background: #ffffff; }
 #unlockBtn {
-  width: 100%; height: 60px; margin-top: 12px; border: 0; border-radius: 15px;
-  background: #1d4ed8; color: #ffffff; font-size: 21px; font-weight: 800; letter-spacing: 1px;
+  width: 100%; height: 60px; margin-top: 12px; border: 0; border-radius: 14px;
+  background: #1f2937; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 1px;
 }
-#unlockBtn:active { background: #163ea8; }
-#unlockBtn:disabled { background: #9db4e8; }
-.lock-msg { min-height: 24px; margin-top: 12px; font-size: 15px; font-weight: 700; color: #d33a3a; }
-.lock-msg.busy { color: #1d4ed8; }
+#unlockBtn:active { background: #0f172a; }
+#unlockBtn:disabled { background: #9aa3af; }
+.lock-msg { min-height: 24px; margin-top: 12px; font-size: 15px; font-weight: 600; color: #c53c3c; }
+.lock-msg.busy { color: #2f5fc4; }
 .linkbtn {
-  margin-top: 6px; border: 0; background: transparent; color: #1d4ed8;
+  margin-top: 6px; border: 0; background: transparent; color: #2f5fc4;
   font-size: 15px; font-weight: 700; text-decoration: underline; padding: 8px 10px;
 }
 
 /* ---------- 상단 바 ---------- */
 .topbar {
   position: -webkit-sticky; position: sticky; top: 0; z-index: 10;
-  background: #ffffff; border-bottom: 1px solid #e2e7f3;
-  padding: 9px 12px; display: -webkit-box; display: -webkit-flex; display: flex;
+  background: #ffffff; border-bottom: 1px solid #e7e7e3;
+  padding: 9px 14px; display: -webkit-box; display: -webkit-flex; display: flex;
   -webkit-box-align: center; -webkit-align-items: center; align-items: center;
   -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
 }
 .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
 .top-actions { white-space: nowrap; }
 .top-actions button {
-  height: 46px; padding: 0 13px; margin-left: 7px; border-radius: 13px;
-  border: 1.5px solid #c9d3ea; background: #ffffff; color: #1d2a52;
-  font-size: 15px; font-weight: 800;
+  height: 44px; padding: 0 13px; margin-left: 6px; border-radius: 10px;
+  border: 1px solid #d9d9d5; background: #ffffff; color: #333331;
+  font-size: 14px; font-weight: 700;
 }
-.top-actions button:active { background: #eef3ff; }
-.top-actions button:disabled { color: #98a4c0; }
+.top-actions button:active { background: #f0f0ec; }
+.top-actions button:disabled { color: #b1b1ad; }
 
-.content { max-width: 940px; margin: 0 auto; padding: 12px 12px 70px; }
+.content { max-width: 860px; margin: 0 auto; padding: 12px 12px 70px; }
 
 /* ---------- 매장 칩 ---------- */
 .chips {
@@ -84,100 +84,83 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   padding: 2px 0 8px;
 }
 .chip {
-  display: inline-block; vertical-align: top; height: 48px; line-height: 45px;
-  padding: 0 16px; margin-right: 8px; border-radius: 24px;
-  border: 1.5px solid #c9d3ea; background: #ffffff; color: #243057;
-  font-size: 16px; font-weight: 800; white-space: nowrap;
+  display: inline-block; vertical-align: top; height: 46px; line-height: 43px;
+  padding: 0 16px; margin-right: 8px; border-radius: 23px;
+  border: 1px solid #d9d9d5; background: #ffffff; color: #333331;
+  font-size: 16px; font-weight: 700; white-space: nowrap;
 }
-.chip.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.chip.on { background: #1f2937; border-color: #1f2937; color: #ffffff; }
 .chip .dot {
-  display: inline-block; width: 9px; height: 9px; border-radius: 5px;
-  margin-right: 7px; vertical-align: middle; background: #b8c2da;
+  display: inline-block; width: 8px; height: 8px; border-radius: 4px;
+  margin-right: 7px; vertical-align: middle; background: #c4c4c0;
 }
-.dot-review { background: #f59e0b; }
-.dot-docs { background: #3b82f6; }
-.dot-done { background: #16a34a; }
-.dot-rejected { background: #dc2626; }
+.dot-review { background: #d9a43a; }
+.dot-docs { background: #5b8def; }
+.dot-done { background: #3fa36b; }
+.dot-rejected { background: #d05a5a; }
 .chip.on .dot { background: #ffffff; }
 
-.meta { margin: 2px 0 0; }
-.mtag {
-  display: inline-block; font-size: 13px; font-weight: 800; color: #47537a;
-  background: #e8edf9; border-radius: 8px; padding: 3px 9px; margin-right: 6px; margin-bottom: 4px;
-}
-.tag-st-review { background: #fef0cf; color: #8a5a00; }
-.tag-st-docs { background: #dbeafe; color: #1d4ed8; }
-.tag-st-done { background: #dcfce7; color: #166534; }
-.tag-re { background: #fef0cf; color: #8a5a00; }
-.tag-new { background: #dbeafe; color: #1d4ed8; }
-.mtime { float: right; font-size: 13px; color: #8590ab; padding: 3px 0; }
+.meta { margin: 2px 2px 0; font-size: 13px; color: #8a8a86; font-weight: 600; }
 
 /* ---------- 탭 ---------- */
-.tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 8px; }
+.tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 10px; }
 .tab {
-  -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 52px; margin-left: 7px;
-  border: 1.5px solid #c9d3ea; background: #ffffff; color: #243057;
-  font-size: 17px; font-weight: 800; border-radius: 14px;
+  -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 50px; margin-left: 6px;
+  border: 1px solid #d9d9d5; background: #ffffff; color: #4a4a48;
+  font-size: 16px; font-weight: 700; border-radius: 12px;
 }
 .tab:first-child { margin-left: 0; }
-.tab.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.tab.on { background: #1f2937; border-color: #1f2937; color: #ffffff; }
 
 /* ---------- 진행 ---------- */
-.prog { margin: 12px 2px 2px; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
-.prog-txt { font-size: 16px; font-weight: 800; color: #1d4ed8; white-space: nowrap; margin-right: 10px; }
-.prog-bar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 14px; border-radius: 7px; background: #e3e9f6; overflow: hidden; }
-.prog-fill { height: 100%; width: 0; background: #2f6fed; border-radius: 7px; -webkit-transition: width .2s; transition: width .2s; }
+.prog { margin: 14px 2px 0; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+.prog-txt { font-size: 13px; font-weight: 700; color: #6f6f6b; white-space: nowrap; margin-right: 12px; }
+.prog-bar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 5px; border-radius: 3px; background: #e7e7e3; overflow: hidden; }
+.prog-fill { height: 100%; width: 0; background: #4b77d1; border-radius: 3px; -webkit-transition: width .2s; transition: width .2s; }
+
+/* ---------- 경고 1줄 ---------- */
+.warn-line { margin: 12px 4px 0; font-size: 14px; font-weight: 600; color: #9a5b12; line-height: 1.45; }
 
 /* ---------- 섹션 / 항목 ---------- */
-.sec { background: #ffffff; border: 1px solid #e2e7f3; border-radius: 18px; margin-top: 14px; overflow: hidden; }
-.sec-h { padding: 12px 16px; background: #f7f9ff; border-bottom: 1px solid #e9edf8; font-size: 17px; font-weight: 800; color: #1d2a52; }
-.sec-h .num { display: inline-block; min-width: 26px; color: #1d4ed8; }
-.sec-h .sub2 { font-size: 13px; font-weight: 700; color: #7c87a4; margin-left: 4px; }
+.sec { background: #ffffff; border: 1px solid #e6e6e2; border-radius: 16px; margin-top: 14px; overflow: hidden; }
+.sec-h { padding: 16px 18px 12px; border-bottom: 1px solid #efefec; font-size: 17px; font-weight: 800; color: #1b1b1b; letter-spacing: -0.2px; }
+.sec-h .num { display: inline-block; min-width: 24px; color: #9b9b97; font-weight: 700; }
+.sec-h .sub2 { font-size: 13px; font-weight: 500; color: #8c8c88; margin-left: 8px; }
 .row {
   display: -webkit-box; display: -webkit-flex; display: flex;
   -webkit-box-align: center; -webkit-align-items: center; align-items: center;
-  padding: 10px 12px 10px 16px; border-top: 1px solid #eef1f8;
+  padding: 13px 16px 13px 18px; border-top: 1px solid #f1f1ee;
 }
 .sec-h + .row { border-top: 0; }
 .row-main { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; padding-right: 10px; }
-.lbl { font-size: 13px; color: #6b7591; font-weight: 700; margin-bottom: 2px; }
-.val { font-size: 20px; font-weight: 800; color: #17203a; word-break: break-all; line-height: 1.3; -webkit-user-select: text; user-select: text; }
-.val.emptyval { font-size: 16px; font-weight: 600; color: #9aa4bd; }
-.badge { display: inline-block; font-size: 12px; font-weight: 800; color: #1d4ed8; background: #e6efff; border-radius: 6px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+.lbl { font-size: 13px; color: #7d7d79; font-weight: 500; margin-bottom: 3px; }
+.val { font-size: 20px; font-weight: 700; color: #161616; word-break: break-all; line-height: 1.3; -webkit-user-select: text; user-select: text; }
+.val .hint { font-size: 13px; font-weight: 500; color: #9b9b97; margin-left: 7px; }
+.val.emptyval { font-size: 15px; font-weight: 500; color: #b1b1ad; }
 .copy {
-  -webkit-flex: none; flex: none; width: 96px; height: 54px; border: 0; border-radius: 13px;
-  background: #1d4ed8; color: #ffffff; font-size: 17px; font-weight: 800;
+  -webkit-flex: none; flex: none; min-width: 74px; height: 44px; padding: 0 12px; margin-left: 10px;
+  border: 1px solid #d6d6d2; border-radius: 10px; background: #ffffff; color: #3a3a38;
+  font-size: 15px; font-weight: 700;
 }
-.copy:active { background: #163ea8; }
-.row.done { background: #eaf2ff; }
-.row.done .copy { background: #dbe8ff; color: #1d4ed8; border: 2px solid #1d4ed8; font-size: 15px; }
-.row.done .copy:active { background: #c9dcff; }
+.copy:active { background: #f0f0ec; }
+.row.done { background: #f6f8fc; }
+.row.done .copy { border-color: #b6c6e6; color: #2f59a8; }
+.row.done .copy:active { background: #e8eefb; }
 .sec-h + .note { border-top: 0; }
-.note { padding: 9px 16px; font-size: 14px; font-weight: 600; color: #5a6684; background: #fbfcff; border-top: 1px solid #eef1f8; line-height: 1.45; }
+.note { padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: #8c8c88; border-top: 1px solid #f1f1ee; line-height: 1.5; background: #ffffff; }
 
-/* ---------- 카드사 번호 탭 ---------- */
-.lk-top { background: #ffffff; border: 1px solid #e2e7f3; border-radius: 18px; padding: 16px; margin-top: 14px; }
-.lk-head { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
-.verdict { display: inline-block; font-size: 20px; font-weight: 800; padding: 6px 14px; border-radius: 12px; }
-.verdict.re { background: #fef0cf; color: #8a5a00; }
-.verdict.new { background: #dbeafe; color: #1d4ed8; }
-.verdict.none { background: #eef1f8; color: #6b7591; }
-.lk-when { font-size: 13px; color: #7c87a4; font-weight: 700; }
-.allcopy {
-  display: block; width: 100%; height: 58px; margin-top: 14px; border: 0; border-radius: 14px;
-  background: #1d4ed8; color: #ffffff; font-size: 18px; font-weight: 800;
+/* ---------- 토스가맹접수 안내 ---------- */
+.toss-box {
+  background: #ffffff; border: 1px solid #e6e6e2; border-radius: 16px; margin-top: 14px;
+  padding: 56px 24px; text-align: center;
+  font-size: 18px; font-weight: 600; color: #55554f; line-height: 1.7;
 }
-.allcopy:active { background: #163ea8; }
-.warn { margin-top: 14px; background: #fdecec; border: 1.5px solid #f3b5b5; border-radius: 14px; padding: 12px 14px; color: #8c1d1d; }
-.warn b { display: block; font-size: 17px; margin-bottom: 4px; }
-.warn p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
-.lk-none { font-size: 16px; font-weight: 700; color: #6b7591; text-align: center; padding: 10px 4px; line-height: 1.5; }
 
 /* ---------- 토스트 ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 26px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
-  background: rgba(23,32,58,.93); color: #ffffff; padding: 11px 20px; border-radius: 24px;
-  font-size: 15px; font-weight: 800; max-width: 90%; text-align: center;
+  background: rgba(31,41,55,.93); color: #ffffff; padding: 11px 20px; border-radius: 24px;
+  font-size: 15px; font-weight: 700; max-width: 90%; text-align: center;
   opacity: 0; pointer-events: none; z-index: 50; -webkit-transition: opacity .2s; transition: opacity .2s;
 }
 .toast.show { opacity: 1; }
@@ -391,13 +374,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   /* ---------- 화면 ---------- */
   function entriesOf(s, mode) {
     var out = [], i;
-    if (mode === 'lk') {
-      var rows = (s.lookup && s.lookup.rows) || [];
-      if (s.lookup && s.lookup.checked) {
-        for (i = 0; i < rows.length; i++) if (rows[i].found && rows[i].no) out.push(rows[i].id);
-      }
-      return out;
-    }
+    if (mode !== 'bf' && mode !== 'qv') return out;
     var arr = (s.items && s.items[mode]) || [];
     for (i = 0; i < arr.length; i++) if (arr[i].copy) out.push(arr[i].id);
     return out;
@@ -429,8 +406,8 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     h += '<div class="row-main"><div class="lbl">' + esc(it.label) + '</div>';
     if (it.copy) {
       TEXTS[key] = it.value;
-      h += '<div class="val">' + esc(it.value) + (it.badge ? '<span class="badge">' + esc(it.badge) + '</span>' : '') + '</div>';
-      h += '</div><button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '✓ 복사됨' : '복사') + '</button>';
+      h += '<div class="val">' + esc(it.value) + (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</div>';
+      h += '</div><button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '복사됨' : '복사') + '</button>';
     } else {
       h += '<div class="val emptyval">— ' + esc(it.hint || '직접 입력') + '</div></div>';
     }
@@ -439,8 +416,8 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   }
 
   function sectionsHtml(s, mode) {
-    var secs = s.sections[mode] || [];
-    var items = s.items[mode] || [];
+    var secs = (s.sections && s.sections[mode]) || [];
+    var items = (s.items && s.items[mode]) || [];
     var map = {}, i, j, k;
     for (i = 0; i < items.length; i++) map[items[i].id] = items[i];
     var h = '';
@@ -457,52 +434,8 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     return h;
   }
 
-  function lookupHtml(s) {
-    var lk = s.lookup || {};
-    var h;
-    if (!lk.checked) {
-      return '<div class="lk-top"><div class="lk-none">아직 카드사 8곳 조회 전이에요.<br>' +
-        '[유니원] 카드·토스페이 접수에서 조회하면<br>여기에 카드사별 번호가 채워져요.</div></div>';
-    }
-    var vcls = lk.verdict === '제신고' ? 're' : (lk.verdict === '신규' ? 'new' : 'none');
-    h = '<div class="lk-top">';
-    h += '<div class="lk-head"><span class="verdict ' + vcls + '">판정 ' + esc(lk.verdict || '미조회') + '</span>' +
-         '<span class="lk-when">' + esc(lk.checkedAt) + ' 조회</span></div>';
-    if (lk.allText) {
-      var allKey = s.id + '|lk-all';
-      TEXTS[allKey] = lk.allText;
-      h += '<button type="button" class="allcopy" data-copy-all="' + esc(allKey) + '">8곳 번호 전체 복사</button>';
-    }
-    if (lk.legacyWarning) {
-      h += '<div class="warn"><b>⚠️ ' + esc(lk.legacyWarning.title) + '</b><p>' + esc(lk.legacyWarning.message) + '</p></div>';
-    }
-    h += '</div>';
-
-    h += '<div class="sec"><div class="sec-h"><span class="num">💳</span>카드사 8곳 가맹점번호</div>';
-    var rows = lk.rows || [], i;
-    for (i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      if (r.found && r.no) {
-        var key = s.id + '|' + r.id;
-        var done = !!state.done[key];
-        TEXTS[key] = r.no;
-        h += '<div class="row' + (done ? ' done' : '') + '">' +
-             '<div class="row-main"><div class="lbl">' + esc(r.name) + (r.meta ? ' · ' + esc(r.meta) : '') + '</div>' +
-             '<div class="val">' + esc(r.no) + (r.note ? '<span class="badge">' + esc(r.note) + '</span>' : '') + '</div></div>' +
-             '<button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '✓ 복사됨' : '복사') + '</button></div>';
-      } else {
-        h += '<div class="row empty"><div class="row-main"><div class="lbl">' + esc(r.name) + '</div>' +
-             '<div class="val emptyval">— ' + esc(r.meta || '조회 내역 없음') + '</div></div></div>';
-      }
-    }
-    var un = lk.unavailable || [], j;
-    for (j = 0; j < un.length; j++) {
-      var u = un[j];
-      h += '<div class="row empty"><div class="row-main"><div class="lbl">' + esc(u.name) + '</div>' +
-           '<div class="val emptyval">— ' + esc(u.reason || '자동조회 불가') + (u.detail ? ' · ' + esc(u.detail) : '') + '</div></div></div>';
-    }
-    h += '</div>';
-    return h;
+  function tossHtml() {
+    return '<div class="toss-box">토스페이 접수 화면 사진 보내 주시면<br>바로 순서 맞춰 채워 드릴게요</div>';
   }
 
   function render() {
@@ -520,21 +453,28 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     }
     h += '</div>';
 
-    h += '<div class="meta">';
-    h += '<span class="mtag tag-st-' + esc(s.status) + '">' + esc(s.statusLabel) + '</span>';
-    h += '<span class="mtag">' + esc(s.task) + '</span>';
-    if (s.verdict) h += '<span class="mtag ' + (s.verdict === '제신고' ? 'tag-re' : 'tag-new') + '">카드 ' + esc(s.verdict) + '</span>';
-    h += '<span class="mtime">기준 ' + esc(DATA.updatedAt) + '</span>';
-    h += '</div>';
+    var metaBits = [];
+    if (s.statusLabel) metaBits.push(s.statusLabel);
+    if (s.task) metaBits.push(s.task);
+    if (DATA.updatedAt) metaBits.push('기준 ' + DATA.updatedAt);
+    h += '<div class="meta">' + esc(metaBits.join(' · ')) + '</div>';
 
-    h += '<div class="tabs">' + tabHtml('bf', 'BIZFast') + tabHtml('qv', 'QVAN') + tabHtml('lk', '카드사 번호') + '</div>';
+    h += '<div class="tabs">' + tabHtml('bf', 'BIZFast') + tabHtml('qv', 'QVAN') + tabHtml('toss', '토스가맹접수') + '</div>';
+
+    if (state.mode === 'toss') {
+      h += tossHtml();
+      CONTENT.innerHTML = h;
+      return;
+    }
+
+    if (s.warn) h += '<div class="warn-line">⚠ ' + esc(s.warn) + '</div>';
 
     var p = progressOf(s, state.mode);
     var pct = p[1] ? Math.round(p[0] / p[1] * 100) : 0;
     h += '<div class="prog"><div class="prog-txt" id="progTxt">완료 ' + p[0] + ' / ' + p[1] + '</div>' +
          '<div class="prog-bar"><div class="prog-fill" id="progFill" style="width:' + pct + '%"></div></div></div>';
 
-    h += (state.mode === 'lk') ? lookupHtml(s) : sectionsHtml(s, state.mode);
+    h += sectionsHtml(s, state.mode);
     CONTENT.innerHTML = h;
   }
 
@@ -543,7 +483,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     var t = ev.target || ev.srcElement;
     while (t && t !== CONTENT) {
       if (t.getAttribute && (t.getAttribute('data-store') != null || t.getAttribute('data-mode') != null ||
-          t.getAttribute('data-copy') != null || t.getAttribute('data-copy-all') != null)) break;
+          t.getAttribute('data-copy') != null)) break;
       t = t.parentNode;
     }
     if (!t || t === CONTENT) return;
@@ -560,18 +500,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     if (a != null) {
       state.mode = a;
       render();
-      return;
-    }
-    a = t.getAttribute('data-copy-all');
-    if (a != null) {
-      var allText = TEXTS[a];
-      copyText(allText, function (ok) {
-        if (!ok) { toast('복사가 안 됐어요. 번호를 길게 눌러 직접 복사해 주세요'); return; }
-        var s = DATA.stores[state.store], rows = (s.lookup && s.lookup.rows) || [], i;
-        for (i = 0; i < rows.length; i++) if (rows[i].found && rows[i].no) state.done[s.id + '|' + rows[i].id] = true;
-        render();
-        toast('8곳 가맹점번호를 복사했어요');
-      });
+      window.scrollTo(0, 0);
       return;
     }
     a = t.getAttribute('data-copy');
@@ -584,7 +513,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
         if (row && row.className && row.className.indexOf('row') === 0 && row.className.indexOf('done') < 0) {
           row.className += ' done';
         }
-        t.innerHTML = '✓ 복사됨';
+        t.innerHTML = '복사됨';
         updateProgress();
         toast('복사됐어요');
       });
