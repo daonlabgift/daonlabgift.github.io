@@ -18,7 +18,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(31,41,55,.14); }
 html, body { margin: 0; padding: 0; }
 body {
-  background: #f6f6f4; color: #1b1b1b; font-size: 17px; line-height: 1.4;
+  background: #eef0f4; color: #1b1b1b; font-size: 16px; line-height: 1.4;
   font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, "Noto Sans CJK KR", sans-serif;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
@@ -61,7 +61,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 /* ---------- 상단 바 ---------- */
 .topbar {
   position: -webkit-sticky; position: sticky; top: 0; z-index: 10;
-  background: #ffffff; border-bottom: 1px solid #e7e7e3;
+  background: #ffffff; border-bottom: 1px solid #e2e5ea;
   padding: 9px 14px; display: -webkit-box; display: -webkit-flex; display: flex;
   -webkit-box-align: center; -webkit-align-items: center; align-items: center;
   -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
@@ -70,7 +70,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 .top-actions { white-space: nowrap; }
 .top-actions button {
   height: 44px; padding: 0 13px; margin-left: 6px; border-radius: 10px;
-  border: 1px solid #d9d9d5; background: #ffffff; color: #333331;
+  border: 1px solid #d5d9e0; background: #ffffff; color: #333331;
   font-size: 14px; font-weight: 700;
 }
 .top-actions button:active { background: #f0f0ec; }
@@ -86,7 +86,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 .chip {
   display: inline-block; vertical-align: top; height: 46px; line-height: 43px;
   padding: 0 16px; margin-right: 8px; border-radius: 23px;
-  border: 1px solid #d9d9d5; background: #ffffff; color: #333331;
+  border: 1px solid #d5d9e0; background: #ffffff; color: #333331;
   font-size: 16px; font-weight: 700; white-space: nowrap;
 }
 .chip.on { background: #1f2937; border-color: #1f2937; color: #ffffff; }
@@ -100,62 +100,127 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 .dot-rejected { background: #d05a5a; }
 .chip.on .dot { background: #ffffff; }
 
-.meta { margin: 2px 2px 0; font-size: 13px; color: #8a8a86; font-weight: 600; }
+.meta { margin: 2px 2px 0; font-size: 13px; color: #7d838d; font-weight: 600; }
 
 /* ---------- 탭 ---------- */
-.tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 10px; }
+.tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 10px; max-width: 780px; }
 .tab {
   -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 50px; margin-left: 6px;
-  border: 1px solid #d9d9d5; background: #ffffff; color: #4a4a48;
+  border: 1px solid #d5d9e0; background: #ffffff; color: #4a4a48;
   font-size: 16px; font-weight: 700; border-radius: 12px;
 }
 .tab:first-child { margin-left: 0; }
 .tab.on { background: #1f2937; border-color: #1f2937; color: #ffffff; }
 
 /* ---------- 진행 ---------- */
-.prog { margin: 14px 2px 0; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+.prog { margin: 14px 2px 0; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; max-width: 780px; }
 .prog-txt { font-size: 13px; font-weight: 700; color: #6f6f6b; white-space: nowrap; margin-right: 12px; }
-.prog-bar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 5px; border-radius: 3px; background: #e7e7e3; overflow: hidden; }
+.prog-bar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 5px; border-radius: 3px; background: #dfe3ea; overflow: hidden; }
 .prog-fill { height: 100%; width: 0; background: #4b77d1; border-radius: 3px; -webkit-transition: width .2s; transition: width .2s; }
 
 /* ---------- 경고 1줄 ---------- */
 .warn-line { margin: 12px 4px 0; font-size: 14px; font-weight: 600; color: #9a5b12; line-height: 1.45; }
 
-/* ---------- 섹션 / 항목 ---------- */
-.sec { background: #ffffff; border: 1px solid #e6e6e2; border-radius: 16px; margin-top: 14px; overflow: hidden; }
-.sec-h { padding: 16px 18px 12px; border-bottom: 1px solid #efefec; font-size: 17px; font-weight: 800; color: #1b1b1b; letter-spacing: -0.2px; }
-.sec-h .num { display: inline-block; min-width: 24px; color: #9b9b97; font-weight: 700; }
-.sec-h .sub2 { font-size: 13px; font-weight: 500; color: #8c8c88; margin-left: 8px; }
-.row {
+/* ---------- 섹션 카드 ---------- */
+.sec {
+  background: #ffffff; border: 1px solid #dfe3ea; border-radius: 14px; margin-top: 14px;
+  overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.05);
+}
+.sec-h {
   display: -webkit-box; display: -webkit-flex; display: flex;
   -webkit-box-align: center; -webkit-align-items: center; align-items: center;
-  padding: 13px 16px 13px 18px; border-top: 1px solid #f1f1ee;
+  padding: 11px 16px; font-size: 17px; font-weight: 800; color: #ffffff;
+  background: #1e4fa3; letter-spacing: -0.2px;
 }
-.sec-h + .row { border-top: 0; }
-.row-main { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; padding-right: 10px; }
-.lbl { font-size: 13px; color: #7d7d79; font-weight: 500; margin-bottom: 3px; }
-.val { font-size: 20px; font-weight: 700; color: #161616; word-break: break-all; line-height: 1.3; -webkit-user-select: text; user-select: text; }
-.val .hint { font-size: 13px; font-weight: 500; color: #9b9b97; margin-left: 7px; }
-.val.emptyval { font-size: 15px; font-weight: 500; color: #b1b1ad; }
-.copy {
-  -webkit-flex: none; flex: none; min-width: 74px; height: 44px; padding: 0 12px; margin-left: 10px;
-  border: 1px solid #d6d6d2; border-radius: 10px; background: #ffffff; color: #3a3a38;
-  font-size: 15px; font-weight: 700;
+.sec-h .num {
+  display: inline-block; min-width: 26px; padding: 1px 6px; margin-right: 8px;
+  border-radius: 6px; background: rgba(255,255,255,.22); text-align: center; font-size: 14px; font-weight: 800;
 }
-.copy:active { background: #f0f0ec; }
-.row.done { background: #f6f8fc; }
-.row.done .copy { border-color: #b6c6e6; color: #2f59a8; }
-.row.done .copy:active { background: #e8eefb; }
-.sec-h + .note { border-top: 0; }
-.note { padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: #8c8c88; border-top: 1px solid #f1f1ee; line-height: 1.5; background: #ffffff; }
+.sec-h .sub2 { margin-left: auto; padding-left: 10px; font-size: 12.5px; font-weight: 600; opacity: .88; white-space: nowrap; }
+.sec-screen {
+  padding: 8px 16px; background: rgba(30,79,163,.08); border-bottom: 1px solid #e3e7f0;
+  font-size: 13px; font-weight: 700; color: #24437c;
+}
+#content[data-mode="qv"] .sec-h { background: #b42323; }
+#content[data-mode="qv"] .sec-screen { background: rgba(180,35,35,.07); border-bottom-color: #f0dede; color: #8f2020; }
+#content[data-mode="toss"] .sec-h { background: #1c3473; }
+#content[data-mode="toss"] .sec-screen { background: rgba(28,52,115,.07); border-bottom-color: #dde3f0; color: #1c3473; }
 
-/* ---------- 신청서 그룹 머리글 (⑤ 신청서 작성) ---------- */
-.grp {
-  padding: 12px 18px 5px; font-size: 13px; font-weight: 800; color: #5f5f5b;
-  background: #fafaf7; border-top: 1px solid #f1f1ee; letter-spacing: -0.1px;
+/* ---------- 블록(실제 화면의 ○ 소제목) ---------- */
+.blk { padding: 10px 14px 0; border-top: 1px solid #eef0f4; }
+.sec-screen + .blk, .sec-h + .blk { border-top: 0; }
+.blk-h {
+  margin: 2px 2px 8px; font-size: 14px; font-weight: 800; color: #1e4fa3; letter-spacing: -0.2px;
 }
-.sec-h + .grp { border-top: 0; }
-.grp + .row { border-top: 0; }
+#content[data-mode="qv"] .blk-h { color: #b42323; }
+#content[data-mode="toss"] .blk-h { color: #1c3473; }
+.blk-h .o {
+  display: inline-block; width: 9px; height: 9px; margin-right: 6px;
+  border: 2px solid currentColor; border-radius: 50%; vertical-align: 1px;
+}
+
+/* ---------- 폼 행 · 칸 ---------- */
+.frow {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  margin: 0 -5px;
+}
+.cell {
+  -webkit-box-flex: 1; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; width: 0;
+  margin: 0 5px 10px;
+}
+.cell.note-cell { -webkit-flex-basis: 100%; flex-basis: 100%; width: 100%; }
+.cell-lbl {
+  margin: 0 0 4px 2px; font-size: 12.5px; font-weight: 700; color: #5a6070; line-height: 1.3;
+  word-break: keep-all;
+}
+.cell-lbl .req { color: #e2571b; margin-left: 2px; font-weight: 800; }
+.cell-box {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  width: 100%; min-height: 46px; padding: 6px 7px 6px 11px;
+  border: 1.5px solid #c8cfdb; border-radius: 9px; background: #ffffff;
+  text-align: left; font-family: inherit;
+}
+button.cell-box { color: #14181f; }
+button.cell-box:active { background: #eef3ff; }
+.cell-box.static-box { background: #f4f6fa; border-color: #dde2ea; }
+.cell-box.empty-box { background: #fafbfc; border-style: dashed; border-color: #cfd5df; }
+.cell-box.choice-box { padding: 7px 8px; }
+.cell-box.copy-box.done { border-color: #6f9be4; background: #f0f6ff; }
+.cell-val {
+  -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; font-size: 18px; font-weight: 700;
+  line-height: 1.25; word-break: break-all; -webkit-user-select: text; user-select: text;
+}
+.cell-val .hint { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #8b93a1; }
+.cell-val.empty { font-size: 13px; font-weight: 500; color: #9aa2b0; }
+.cbtn {
+  -webkit-flex: none; flex: none; min-width: 54px; height: 34px; line-height: 32px; margin-left: 8px;
+  padding: 0 10px; border: 1px solid #c6d1e6; border-radius: 7px; background: #f3f7fd; color: #2b57a6;
+  font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap;
+}
+.copy-box.done .cbtn { background: #2b57a6; border-color: #2b57a6; color: #ffffff; }
+.doc-txt { font-size: 14px; font-weight: 600; color: #4d5563; }
+
+/* ---------- 선택 칩(라디오/체크 목록 박스) ---------- */
+.opts { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: -2px; width: 100%; }
+.chip-o {
+  display: inline-block; margin: 2px; padding: 4px 10px; border: 1px solid #d3d8e1; border-radius: 15px;
+  background: #fafbfc; color: #6b7280; font-size: 13px; font-weight: 600; line-height: 1.35;
+}
+.chip-o.on { background: #1e4fa3; border-color: #1e4fa3; color: #ffffff; font-weight: 700; }
+.chip-o.on:before { content: "\2713  "; }
+#content[data-mode="qv"] .chip-o.on { background: #b42323; border-color: #b42323; }
+#content[data-mode="toss"] .chip-o.on { background: #1c3473; border-color: #1c3473; }
+
+/* ---------- 안내 줄 ---------- */
+.note {
+  margin: 0; padding: 6px 20px 3px; font-size: 12.5px; font-weight: 500; color: #7c8494;
+  border-top: 1px solid #f1f2f5; line-height: 1.5; background: #fbfcfd;
+}
+.note:last-child { padding-bottom: 12px; }
+.note-in { margin: 0 2px 6px; font-size: 12.5px; color: #7c8494; line-height: 1.45; }
+.sec-end { height: 8px; }
 
 /* ---------- 토스트 ---------- */
 .toast {
@@ -165,6 +230,21 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   opacity: 0; pointer-events: none; z-index: 50; -webkit-transition: opacity .2s; transition: opacity .2s;
 }
 .toast.show { opacity: 1; }
+
+/* ---------- 넓은 화면(태블릿 가로) — 실제 앱처럼 2열 폼 표 ---------- */
+@media (min-width: 720px) {
+  .content { max-width: 1240px; padding: 16px 18px 90px; }
+  .topbar { padding: 10px 20px; }
+  .blk { padding: 14px 16px 0; }
+  .cell-lbl { font-size: 13px; }
+  .cell-val { font-size: 19px; }
+  .sec-h { font-size: 18px; padding: 12px 18px; }
+  .sec-screen { padding: 9px 18px; font-size: 13.5px; }
+  .note { padding: 7px 22px 3px; font-size: 13px; }
+}
+@media (max-width: 719px) {
+  .cell { -webkit-flex-basis: 100%; flex-basis: 100%; width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -189,7 +269,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
       <button id="btnLock" type="button">🔒 잠그기</button>
     </div>
   </div>
-  <div id="content" class="content"></div>
+  <div id="content" class="content" data-mode="bf"></div>
 </div>
 
 <div id="toast" class="toast"></div>
@@ -410,44 +490,104 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     return '<button type="button" class="tab' + (state.mode === mode ? ' on' : '') + '" data-mode="' + mode + '">' + label + '</button>';
   }
 
-  function rowHtml(s, it) {
+  function labelHtml(label) {
+    var t = esc(label);
+    if (t.length > 2 && t.slice(-2) === ' *') {
+      return t.slice(0, -2) + '<span class="req">*</span>';
+    }
+    return t;
+  }
+
+  function chipsHtml(it) {
+    var cs = it.choices || [], out = '', i;
+    for (i = 0; i < cs.length; i++) {
+      out += '<span class="chip-o' + (cs[i].on ? ' on' : '') + '">' + esc(cs[i].t) + '</span>';
+    }
+    return out;
+  }
+
+  function itemHtml(s, it) {
     var key = s.id + '|' + it.id;
     var done = !!state.done[key];
-    var h = '<div class="row' + (done ? ' done' : '') + (it.copy ? '' : ' empty') + '">';
-    h += '<div class="row-main"><div class="lbl">' + esc(it.label) + '</div>';
-    if (it.copy) {
+    var h = '';
+
+    if (it.k === 'note') {
+      return '<div class="cell note-cell"><div class="note-in">' + esc(it.label) + '</div></div>';
+    }
+    if (it.k === 'choice' || it.k === 'cards') {
+      h += '<div class="cell"><div class="cell-lbl">' + labelHtml(it.label) + '</div>';
+      h += '<div class="cell-box choice-box"><div class="opts">' + chipsHtml(it) + '</div></div></div>';
+      return h;
+    }
+    if (it.k === 'doc') {
+      h += '<div class="cell"><div class="cell-lbl">' + labelHtml(it.label) + '</div>';
+      h += '<div class="cell-box static-box"><span class="cell-val doc-txt">' + esc(it.text || '') + '</span></div></div>';
+      return h;
+    }
+
+    /* field */
+    h += '<div class="cell"><div class="cell-lbl">' + labelHtml(it.label) + '</div>';
+    if (it.value && it.copy) {
       var val = itemValue(it);
       TEXTS[key] = val;
-      h += '<div class="val">' + esc(val) + (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</div>';
-      h += '</div><button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '복사됨' : '복사') + '</button>';
+      h += '<button type="button" class="cell-box copy-box' + (done ? ' done' : '') + '" data-copy="' + esc(key) + '">' +
+           '<span class="cell-val">' + esc(val) +
+           (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</span>' +
+           '<span class="cbtn">' + (done ? '복사됨' : '복사') + '</span></button>';
+    } else if (it.value) {
+      h += '<div class="cell-box static-box"><span class="cell-val">' + esc(it.value) +
+           (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</span></div>';
     } else {
-      h += '<div class="val emptyval">— ' + esc(it.hint || '직접 입력') + '</div></div>';
+      h += '<div class="cell-box empty-box"><span class="cell-val empty">— ' + esc(it.hint || '직접 입력') + '</span></div>';
     }
     h += '</div>';
+    return h;
+  }
+
+  function rowsHtml(s, rows, map) {
+    var h = '', r, c, row;
+    for (r = 0; r < rows.length; r++) {
+      row = rows[r];
+      h += '<div class="frow">';
+      for (c = 0; c < row.length; c++) {
+        if (map[row[c]]) h += itemHtml(s, map[row[c]]);
+      }
+      h += '</div>';
+    }
     return h;
   }
 
   function sectionsHtml(s, mode) {
     var secs = (s.sections && s.sections[mode]) || [];
     var items = (s.items && s.items[mode]) || [];
-    var map = {}, i, j, k, gi;
+    var map = {}, i, j, k;
     for (i = 0; i < items.length; i++) map[items[i].id] = items[i];
     var h = '';
     for (j = 0; j < secs.length; j++) {
       var sec = secs[j];
-      h += '<div class="sec"><div class="sec-h"><span class="num">' + esc(sec.num) + '</span>' + esc(sec.name) +
+      h += '<div class="sec">';
+      h += '<div class="sec-h"><span class="num">' + esc(sec.num) + '</span><span class="sname">' + esc(sec.name) + '</span>' +
            (sec.sub ? '<span class="sub2">' + esc(sec.sub) + '</span>' : '') + '</div>';
-      var groups = sec.groups || [];
-      for (gi = 0; gi < groups.length; gi++) {
-        var grp = groups[gi];
-        h += '<div class="grp">' + esc(grp.name) + '</div>';
-        var gids = grp.itemIds || [];
-        for (k = 0; k < gids.length; k++) { if (map[gids[k]]) h += rowHtml(s, map[gids[k]]); }
+      if (sec.screen) h += '<div class="sec-screen">' + esc(sec.screen) + '</div>';
+
+      var blocks = sec.blocks || [];
+      if (blocks.length) {
+        for (k = 0; k < blocks.length; k++) {
+          h += '<div class="blk">';
+          if (blocks[k].name) h += '<div class="blk-h"><span class="o"></span>' + esc(blocks[k].name) + '</div>';
+          h += rowsHtml(s, blocks[k].rows || [], map);
+          h += '</div>';
+        }
+      } else {
+        var ids = sec.itemIds || [];
+        h += '<div class="blk"><div class="frow">';
+        for (k = 0; k < ids.length; k++) { if (map[ids[k]]) h += itemHtml(s, map[ids[k]]); }
+        h += '</div></div>';
       }
-      var ids = sec.itemIds || [];
-      for (k = 0; k < ids.length; k++) { if (map[ids[k]]) h += rowHtml(s, map[ids[k]]); }
+
       var notes = sec.notes || [];
       for (k = 0; k < notes.length; k++) h += '<div class="note">· ' + esc(notes[k]) + '</div>';
+      h += '<div class="sec-end"></div>';
       h += '</div>';
     }
     return h;
@@ -484,6 +624,7 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
          '<div class="prog-bar"><div class="prog-fill" id="progFill" style="width:' + pct + '%"></div></div></div>';
 
     h += sectionsHtml(s, state.mode);
+    CONTENT.setAttribute('data-mode', state.mode);
     CONTENT.innerHTML = h;
   }
 
@@ -518,11 +659,17 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
       copyText(text, function (ok) {
         if (!ok) { toast('복사가 안 됐어요. 값을 길게 눌러 직접 복사해 주세요'); return; }
         state.done[a] = true;
-        var row = t.parentNode;
-        if (row && row.className && row.className.indexOf('row') === 0 && row.className.indexOf('done') < 0) {
-          row.className += ' done';
+        var box = t;
+        if (box && box.className && box.className.indexOf('done') < 0) {
+          box.className += ' done';
         }
-        t.innerHTML = '복사됨';
+        var cb = box && box.getElementsByTagName ? box.getElementsByTagName('span') : null;
+        var i2;
+        if (cb) {
+          for (i2 = 0; i2 < cb.length; i2++) {
+            if (cb[i2].className === 'cbtn') { cb[i2].innerHTML = '복사됨'; break; }
+          }
+        }
         updateProgress();
         toast('복사됐어요');
       });
