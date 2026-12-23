@@ -149,12 +149,13 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
 .sec-h + .note { border-top: 0; }
 .note { padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: #8c8c88; border-top: 1px solid #f1f1ee; line-height: 1.5; background: #ffffff; }
 
-/* ---------- 토스가맹접수 안내 ---------- */
-.toss-box {
-  background: #ffffff; border: 1px solid #e6e6e2; border-radius: 16px; margin-top: 14px;
-  padding: 56px 24px; text-align: center;
-  font-size: 18px; font-weight: 600; color: #55554f; line-height: 1.7;
+/* ---------- 신청서 그룹 머리글 (⑤ 신청서 작성) ---------- */
+.grp {
+  padding: 12px 18px 5px; font-size: 13px; font-weight: 800; color: #5f5f5b;
+  background: #fafaf7; border-top: 1px solid #f1f1ee; letter-spacing: -0.1px;
 }
+.sec-h + .grp { border-top: 0; }
+.grp + .row { border-top: 0; }
 
 /* ---------- 토스트 ---------- */
 .toast {
@@ -374,10 +375,20 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   /* ---------- 화면 ---------- */
   function entriesOf(s, mode) {
     var out = [], i;
-    if (mode !== 'bf' && mode !== 'qv') return out;
     var arr = (s.items && s.items[mode]) || [];
     for (i = 0; i < arr.length; i++) if (arr[i].copy) out.push(arr[i].id);
     return out;
+  }
+
+  function todayStr() {
+    var d = new Date();
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  function itemValue(it) {
+    if (it.dyn === 'today') return todayStr();
+    return it.value;
   }
 
   function progressOf(s, mode) {
@@ -405,8 +416,9 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     var h = '<div class="row' + (done ? ' done' : '') + (it.copy ? '' : ' empty') + '">';
     h += '<div class="row-main"><div class="lbl">' + esc(it.label) + '</div>';
     if (it.copy) {
-      TEXTS[key] = it.value;
-      h += '<div class="val">' + esc(it.value) + (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</div>';
+      var val = itemValue(it);
+      TEXTS[key] = val;
+      h += '<div class="val">' + esc(val) + (it.hint ? '<span class="hint">' + esc(it.hint) + '</span>' : '') + '</div>';
       h += '</div><button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '복사됨' : '복사') + '</button>';
     } else {
       h += '<div class="val emptyval">— ' + esc(it.hint || '직접 입력') + '</div></div>';
@@ -418,13 +430,20 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
   function sectionsHtml(s, mode) {
     var secs = (s.sections && s.sections[mode]) || [];
     var items = (s.items && s.items[mode]) || [];
-    var map = {}, i, j, k;
+    var map = {}, i, j, k, gi;
     for (i = 0; i < items.length; i++) map[items[i].id] = items[i];
     var h = '';
     for (j = 0; j < secs.length; j++) {
       var sec = secs[j];
       h += '<div class="sec"><div class="sec-h"><span class="num">' + esc(sec.num) + '</span>' + esc(sec.name) +
            (sec.sub ? '<span class="sub2">' + esc(sec.sub) + '</span>' : '') + '</div>';
+      var groups = sec.groups || [];
+      for (gi = 0; gi < groups.length; gi++) {
+        var grp = groups[gi];
+        h += '<div class="grp">' + esc(grp.name) + '</div>';
+        var gids = grp.itemIds || [];
+        for (k = 0; k < gids.length; k++) { if (map[gids[k]]) h += rowHtml(s, map[gids[k]]); }
+      }
       var ids = sec.itemIds || [];
       for (k = 0; k < ids.length; k++) { if (map[ids[k]]) h += rowHtml(s, map[ids[k]]); }
       var notes = sec.notes || [];
@@ -432,10 +451,6 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
       h += '</div>';
     }
     return h;
-  }
-
-  function tossHtml() {
-    return '<div class="toss-box">토스페이 접수 화면 사진 보내 주시면<br>바로 순서 맞춰 채워 드릴게요</div>';
   }
 
   function render() {
@@ -460,12 +475,6 @@ button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appear
     h += '<div class="meta">' + esc(metaBits.join(' · ')) + '</div>';
 
     h += '<div class="tabs">' + tabHtml('bf', 'BIZFast') + tabHtml('qv', 'QVAN') + tabHtml('toss', '토스가맹접수') + '</div>';
-
-    if (state.mode === 'toss') {
-      h += tossHtml();
-      CONTENT.innerHTML = h;
-      return;
-    }
 
     if (s.warn) h += '<div class="warn-line">⚠ ' + esc(s.warn) + '</div>';
 
