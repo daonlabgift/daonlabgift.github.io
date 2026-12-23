@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d4ed8">
+<title>유니원 복붙판</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="유니원 복붙판">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(29,78,216,.16); }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #f4f6fb; color: #17203a; font-size: 17px; line-height: 1.4;
+  font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, "Noto Sans CJK KR", sans-serif;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.hide { display: none !important; }
+
+/* ---------- 잠금 화면 ---------- */
+.lock {
+  min-height: 100vh; display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  padding: 24px 18px;
+}
+.lock-card {
+  width: 100%; max-width: 430px; background: #ffffff; border-radius: 24px;
+  padding: 34px 24px 26px; text-align: center;
+  box-shadow: 0 12px 34px rgba(23,32,58,.11);
+}
+.lock-card h1 { font-size: 26px; margin: 6px 0 6px; letter-spacing: -0.5px; font-weight: 800; }
+.sub { color: #6b7591; font-size: 15px; margin: 0 0 22px; }
+#pin {
+  width: 100%; height: 60px; font-size: 24px; padding: 0 16px; text-align: center;
+  letter-spacing: 5px; border: 2px solid #cfd7ea; border-radius: 15px;
+  background: #fbfcff; color: #17203a; outline: none; -webkit-appearance: none; appearance: none;
+}
+#pin:focus { border-color: #2f6fed; background: #ffffff; }
+#unlockBtn {
+  width: 100%; height: 60px; margin-top: 12px; border: 0; border-radius: 15px;
+  background: #1d4ed8; color: #ffffff; font-size: 21px; font-weight: 800; letter-spacing: 1px;
+}
+#unlockBtn:active { background: #163ea8; }
+#unlockBtn:disabled { background: #9db4e8; }
+.lock-msg { min-height: 24px; margin-top: 12px; font-size: 15px; font-weight: 700; color: #d33a3a; }
+.lock-msg.busy { color: #1d4ed8; }
+.linkbtn {
+  margin-top: 6px; border: 0; background: transparent; color: #1d4ed8;
+  font-size: 15px; font-weight: 700; text-decoration: underline; padding: 8px 10px;
+}
+
+/* ---------- 상단 바 ---------- */
+.topbar {
+  position: -webkit-sticky; position: sticky; top: 0; z-index: 10;
+  background: #ffffff; border-bottom: 1px solid #e2e7f3;
+  padding: 9px 12px; display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
+}
+.brand { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+.top-actions { white-space: nowrap; }
+.top-actions button {
+  height: 46px; padding: 0 13px; margin-left: 7px; border-radius: 13px;
+  border: 1.5px solid #c9d3ea; background: #ffffff; color: #1d2a52;
+  font-size: 15px; font-weight: 800;
+}
+.top-actions button:active { background: #eef3ff; }
+.top-actions button:disabled { color: #98a4c0; }
+
+.content { max-width: 940px; margin: 0 auto; padding: 12px 12px 70px; }
+
+/* ---------- 매장 칩 ---------- */
+.chips {
+  white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 2px 0 8px;
+}
+.chip {
+  display: inline-block; vertical-align: top; height: 48px; line-height: 45px;
+  padding: 0 16px; margin-right: 8px; border-radius: 24px;
+  border: 1.5px solid #c9d3ea; background: #ffffff; color: #243057;
+  font-size: 16px; font-weight: 800; white-space: nowrap;
+}
+.chip.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.chip .dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 5px;
+  margin-right: 7px; vertical-align: middle; background: #b8c2da;
+}
+.dot-review { background: #f59e0b; }
+.dot-docs { background: #3b82f6; }
+.dot-done { background: #16a34a; }
+.dot-rejected { background: #dc2626; }
+.chip.on .dot { background: #ffffff; }
+
+.meta { margin: 2px 0 0; }
+.mtag {
+  display: inline-block; font-size: 13px; font-weight: 800; color: #47537a;
+  background: #e8edf9; border-radius: 8px; padding: 3px 9px; margin-right: 6px; margin-bottom: 4px;
+}
+.tag-st-review { background: #fef0cf; color: #8a5a00; }
+.tag-st-docs { background: #dbeafe; color: #1d4ed8; }
+.tag-st-done { background: #dcfce7; color: #166534; }
+.tag-re { background: #fef0cf; color: #8a5a00; }
+.tag-new { background: #dbeafe; color: #1d4ed8; }
+.mtime { float: right; font-size: 13px; color: #8590ab; padding: 3px 0; }
+
+/* ---------- 탭 ---------- */
+.tabs { display: -webkit-box; display: -webkit-flex; display: flex; margin-top: 8px; }
+.tab {
+  -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 52px; margin-left: 7px;
+  border: 1.5px solid #c9d3ea; background: #ffffff; color: #243057;
+  font-size: 17px; font-weight: 800; border-radius: 14px;
+}
+.tab:first-child { margin-left: 0; }
+.tab.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+
+/* ---------- 진행 ---------- */
+.prog { margin: 12px 2px 2px; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+.prog-txt { font-size: 16px; font-weight: 800; color: #1d4ed8; white-space: nowrap; margin-right: 10px; }
+.prog-bar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 14px; border-radius: 7px; background: #e3e9f6; overflow: hidden; }
+.prog-fill { height: 100%; width: 0; background: #2f6fed; border-radius: 7px; -webkit-transition: width .2s; transition: width .2s; }
+
+/* ---------- 섹션 / 항목 ---------- */
+.sec { background: #ffffff; border: 1px solid #e2e7f3; border-radius: 18px; margin-top: 14px; overflow: hidden; }
+.sec-h { padding: 12px 16px; background: #f7f9ff; border-bottom: 1px solid #e9edf8; font-size: 17px; font-weight: 800; color: #1d2a52; }
+.sec-h .num { display: inline-block; min-width: 26px; color: #1d4ed8; }
+.sec-h .sub2 { font-size: 13px; font-weight: 700; color: #7c87a4; margin-left: 4px; }
+.row {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  padding: 10px 12px 10px 16px; border-top: 1px solid #eef1f8;
+}
+.sec-h + .row { border-top: 0; }
+.row-main { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; padding-right: 10px; }
+.lbl { font-size: 13px; color: #6b7591; font-weight: 700; margin-bottom: 2px; }
+.val { font-size: 20px; font-weight: 800; color: #17203a; word-break: break-all; line-height: 1.3; -webkit-user-select: text; user-select: text; }
+.val.emptyval { font-size: 16px; font-weight: 600; color: #9aa4bd; }
+.badge { display: inline-block; font-size: 12px; font-weight: 800; color: #1d4ed8; background: #e6efff; border-radius: 6px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+.copy {
+  -webkit-flex: none; flex: none; width: 96px; height: 54px; border: 0; border-radius: 13px;
+  background: #1d4ed8; color: #ffffff; font-size: 17px; font-weight: 800;
+}
+.copy:active { background: #163ea8; }
+.row.done { background: #eaf2ff; }
+.row.done .copy { background: #dbe8ff; color: #1d4ed8; border: 2px solid #1d4ed8; font-size: 15px; }
+.row.done .copy:active { background: #c9dcff; }
+.sec-h + .note { border-top: 0; }
+.note { padding: 9px 16px; font-size: 14px; font-weight: 600; color: #5a6684; background: #fbfcff; border-top: 1px solid #eef1f8; line-height: 1.45; }
+
+/* ---------- 카드사 번호 탭 ---------- */
+.lk-top { background: #ffffff; border: 1px solid #e2e7f3; border-radius: 18px; padding: 16px; margin-top: 14px; }
+.lk-head { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
+.verdict { display: inline-block; font-size: 20px; font-weight: 800; padding: 6px 14px; border-radius: 12px; }
+.verdict.re { background: #fef0cf; color: #8a5a00; }
+.verdict.new { background: #dbeafe; color: #1d4ed8; }
+.verdict.none { background: #eef1f8; color: #6b7591; }
+.lk-when { font-size: 13px; color: #7c87a4; font-weight: 700; }
+.allcopy {
+  display: block; width: 100%; height: 58px; margin-top: 14px; border: 0; border-radius: 14px;
+  background: #1d4ed8; color: #ffffff; font-size: 18px; font-weight: 800;
+}
+.allcopy:active { background: #163ea8; }
+.warn { margin-top: 14px; background: #fdecec; border: 1.5px solid #f3b5b5; border-radius: 14px; padding: 12px 14px; color: #8c1d1d; }
+.warn b { display: block; font-size: 17px; margin-bottom: 4px; }
+.warn p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.lk-none { font-size: 16px; font-weight: 700; color: #6b7591; text-align: center; padding: 10px 4px; line-height: 1.5; }
+
+/* ---------- 토스트 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  background: rgba(23,32,58,.93); color: #ffffff; padding: 11px 20px; border-radius: 24px;
+  font-size: 15px; font-weight: 800; max-width: 90%; text-align: center;
+  opacity: 0; pointer-events: none; z-index: 50; -webkit-transition: opacity .2s; transition: opacity .2s;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <div class="lock-card">
+    <h1>🔒 유니원 복붙판</h1>
+    <p class="sub">비밀번호를 입력하면 열려요</p>
+    <form id="lockForm" autocomplete="off" onsubmit="return false;">
+      <input id="pin" type="password" enterkeyhint="go" placeholder="비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="unlockBtn" type="submit">열기</button>
+    </form>
+    <div id="lockMsg" class="lock-msg"></div>
+    <button id="retryBtn" type="button" class="linkbtn hide">데이터 다시 불러오기</button>
+  </div>
+</div>
+
+<div id="app" class="app hide">
+  <div class="topbar">
+    <div class="brand">유니원 복붙판</div>
+    <div class="top-actions">
+      <button id="btnRefresh" type="button">↻ 새로고침</button>
+      <button id="btnLock" type="button">🔒 잠그기</button>
+    </div>
+  </div>
+  <div id="content" class="content"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<noscript><p style="padding:24px;text-align:center;font-weight:700">자바스크립트를 켜야 열 수 있어요.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var LOCK = document.getElementById('lock');
+  var APP = document.getElementById('app');
+  var FORM = document.getElementById('lockForm');
+  var PIN_INPUT = document.getElementById('pin');
+  var UNLOCK_BTN = document.getElementById('unlockBtn');
+  var LOCK_MSG = document.getElementById('lockMsg');
+  var RETRY_BTN = document.getElementById('retryBtn');
+  var CONTENT = document.getElementById('content');
+  var TOAST = document.getElementById('toast');
+  var BTN_REFRESH = document.getElementById('btnRefresh');
+  var BTN_LOCK = document.getElementById('btnLock');
+
+  var ENC = null;      // 암호문 봉투 {v, kdf, iter, salt, iv, ct} — 평문 아님
+  var PIN = null;      // 잠금 해제 중에만 메모리에 둠. 저장 안 함
+  var DATA = null;     // 복호화된 데이터 — 메모리에만 둠. 저장 안 함
+  var TEXTS = {};      // 복사 버튼 key → 문자열
+  var state = { store: 0, mode: 'bf', done: {} };
+  var busy = false;
+  var toastTimer = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(msg) {
+    TOAST.innerHTML = esc(msg);
+    TOAST.className = 'toast show';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { TOAST.className = 'toast'; }, 1700);
+  }
+
+  function setLockMsg(msg, isBusy) {
+    LOCK_MSG.innerHTML = esc(msg || '');
+    LOCK_MSG.className = 'lock-msg' + (isBusy ? ' busy' : '');
+  }
+
+  /* ---------- 바이트 변환 ---------- */
+  function b64ToBytes(b64) {
+    var bin = atob(b64), len = bin.length, out = new Uint8Array(len), i;
+    for (i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function strToUtf8(str) {
+    var s = unescape(encodeURIComponent(str)), out = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  function utf8Decode(buf) {
+    var bytes = new Uint8Array(buf), out = '', i = 0, n = bytes.length, c, u;
+    while (i < n) {
+      c = bytes[i++];
+      if (c < 128) { out += String.fromCharCode(c); }
+      else if (c > 191 && c < 224) { out += String.fromCharCode(((c & 31) << 6) | (bytes[i++] & 63)); }
+      else if (c > 223 && c < 240) { out += String.fromCharCode(((c & 15) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63)); }
+      else {
+        u = (((c & 7) << 18) | ((bytes[i++] & 63) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63)) - 0x10000;
+        out += String.fromCharCode(0xD800 + (u >> 10), 0xDC00 + (u & 1023));
+      }
+    }
+    return out;
+  }
+
+  /* ---------- 데이터 불러오기 / 복호화 ---------- */
+  function loadEnvelope(cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'data.json?t=' + (new Date().getTime()), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { cb(null, JSON.parse(xhr.responseText)); }
+        catch (e) { cb('데이터를 읽지 못했어요'); }
+      } else {
+        cb('데이터를 불러오지 못했어요 (HTTP ' + xhr.status + ')');
+      }
+    };
+    xhr.onerror = function () { cb('인터넷 연결을 확인해 주세요'); };
+    try { xhr.send(); } catch (e) { cb('인터넷 연결을 확인해 주세요'); }
+  }
+
+  function decryptEnvelope(env, pin, cb) {
+    var c = window.crypto || window.msCrypto;
+    if (!c || !c.subtle) { cb('이 브라우저는 암호화를 지원하지 않아요. 크롬·삼성 인터넷으로 열어 주세요'); return; }
+    try {
+      var pinBytes = strToUtf8(pin), salt = b64ToBytes(env.salt), iv = b64ToBytes(env.iv), ct = b64ToBytes(env.ct);
+      c.subtle.importKey('raw', pinBytes, { name: 'PBKDF2' }, false, ['deriveKey']).then(function (baseKey) {
+        return c.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: env.iter, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      }).then(function (key) {
+        return c.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+      }).then(function (plainBuf) {
+        cb(null, JSON.parse(utf8Decode(plainBuf)));
+      }, function () {
+        cb('비밀번호가 맞지 않아요');
+      });
+    } catch (e) { cb('복호화 중 오류가 났어요'); }
+  }
+
+  /* ---------- 복사 ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', 'readonly');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e2) {}
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text, cb) {
+    if (text == null) { cb(false); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(legacyCopy(text)); });
+        return;
+      } catch (e) {}
+    }
+    cb(legacyCopy(text));
+  }
+
+  /* ---------- 잠금 / 해제 ---------- */
+  function unlock() {
+    if (busy) return;
+    var pin = PIN_INPUT.value;
+    if (!pin) { setLockMsg('비밀번호를 입력해 주세요', false); PIN_INPUT.focus(); return; }
+    if (!ENC) {
+      setLockMsg('데이터를 불러오는 중이에요. 잠시 후 다시 눌러 주세요', true);
+      loadEnvelope(function (err, env) { if (!err) { ENC = env; RETRY_BTN.className = 'linkbtn hide'; } });
+      return;
+    }
+    busy = true;
+    UNLOCK_BTN.disabled = true;
+    UNLOCK_BTN.innerHTML = '여는 중…';
+    setLockMsg('잠금 푸는 중…', true);
+    decryptEnvelope(ENC, pin, function (err, data) {
+      busy = false;
+      UNLOCK_BTN.disabled = false;
+      UNLOCK_BTN.innerHTML = '열기';
+      if (err) {
+        setLockMsg('비밀번호가 맞지 않아요', false);
+        PIN_INPUT.focus();
+        try { PIN_INPUT.select(); } catch (e) {}
+        return;
+      }
+      PIN = pin;
+      DATA = data;
+      PIN_INPUT.value = '';
+      setLockMsg('', false);
+      state.store = 0; state.mode = 'bf'; state.done = {};
+      LOCK.className = 'lock hide';
+      APP.className = 'app';
+      render();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function lockNow(msg) {
+    DATA = null; PIN = null; TEXTS = {}; state.done = {};
+    CONTENT.innerHTML = '';
+    APP.className = 'app hide';
+    LOCK.className = 'lock';
+    PIN_INPUT.value = '';
+    setLockMsg(msg || '', false);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 화면 ---------- */
+  function entriesOf(s, mode) {
+    var out = [], i;
+    if (mode === 'lk') {
+      var rows = (s.lookup && s.lookup.rows) || [];
+      if (s.lookup && s.lookup.checked) {
+        for (i = 0; i < rows.length; i++) if (rows[i].found && rows[i].no) out.push(rows[i].id);
+      }
+      return out;
+    }
+    var arr = (s.items && s.items[mode]) || [];
+    for (i = 0; i < arr.length; i++) if (arr[i].copy) out.push(arr[i].id);
+    return out;
+  }
+
+  function progressOf(s, mode) {
+    var ids = entriesOf(s, mode), done = 0, i;
+    for (i = 0; i < ids.length; i++) if (state.done[s.id + '|' + ids[i]]) done++;
+    return [done, ids.length];
+  }
+
+  function updateProgress() {
+    var s = DATA.stores[state.store];
+    if (!s) return;
+    var p = progressOf(s, state.mode);
+    var el = document.getElementById('progTxt'), fill = document.getElementById('progFill');
+    if (el) el.innerHTML = '완료 ' + p[0] + ' / ' + p[1];
+    if (fill) fill.style.width = (p[1] ? Math.round(p[0] / p[1] * 100) : 0) + '%';
+  }
+
+  function tabHtml(mode, label) {
+    return '<button type="button" class="tab' + (state.mode === mode ? ' on' : '') + '" data-mode="' + mode + '">' + label + '</button>';
+  }
+
+  function rowHtml(s, it) {
+    var key = s.id + '|' + it.id;
+    var done = !!state.done[key];
+    var h = '<div class="row' + (done ? ' done' : '') + (it.copy ? '' : ' empty') + '">';
+    h += '<div class="row-main"><div class="lbl">' + esc(it.label) + '</div>';
+    if (it.copy) {
+      TEXTS[key] = it.value;
+      h += '<div class="val">' + esc(it.value) + (it.badge ? '<span class="badge">' + esc(it.badge) + '</span>' : '') + '</div>';
+      h += '</div><button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '✓ 복사됨' : '복사') + '</button>';
+    } else {
+      h += '<div class="val emptyval">— ' + esc(it.hint || '직접 입력') + '</div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function sectionsHtml(s, mode) {
+    var secs = s.sections[mode] || [];
+    var items = s.items[mode] || [];
+    var map = {}, i, j, k;
+    for (i = 0; i < items.length; i++) map[items[i].id] = items[i];
+    var h = '';
+    for (j = 0; j < secs.length; j++) {
+      var sec = secs[j];
+      h += '<div class="sec"><div class="sec-h"><span class="num">' + esc(sec.num) + '</span>' + esc(sec.name) +
+           (sec.sub ? '<span class="sub2">' + esc(sec.sub) + '</span>' : '') + '</div>';
+      var ids = sec.itemIds || [];
+      for (k = 0; k < ids.length; k++) { if (map[ids[k]]) h += rowHtml(s, map[ids[k]]); }
+      var notes = sec.notes || [];
+      for (k = 0; k < notes.length; k++) h += '<div class="note">· ' + esc(notes[k]) + '</div>';
+      h += '</div>';
+    }
+    return h;
+  }
+
+  function lookupHtml(s) {
+    var lk = s.lookup || {};
+    var h;
+    if (!lk.checked) {
+      return '<div class="lk-top"><div class="lk-none">아직 카드사 8곳 조회 전이에요.<br>' +
+        '[유니원] 카드·토스페이 접수에서 조회하면<br>여기에 카드사별 번호가 채워져요.</div></div>';
+    }
+    var vcls = lk.verdict === '제신고' ? 're' : (lk.verdict === '신규' ? 'new' : 'none');
+    h = '<div class="lk-top">';
+    h += '<div class="lk-head"><span class="verdict ' + vcls + '">판정 ' + esc(lk.verdict || '미조회') + '</span>' +
+         '<span class="lk-when">' + esc(lk.checkedAt) + ' 조회</span></div>';
+    if (lk.allText) {
+      var allKey = s.id + '|lk-all';
+      TEXTS[allKey] = lk.allText;
+      h += '<button type="button" class="allcopy" data-copy-all="' + esc(allKey) + '">8곳 번호 전체 복사</button>';
+    }
+    if (lk.legacyWarning) {
+      h += '<div class="warn"><b>⚠️ ' + esc(lk.legacyWarning.title) + '</b><p>' + esc(lk.legacyWarning.message) + '</p></div>';
+    }
+    h += '</div>';
+
+    h += '<div class="sec"><div class="sec-h"><span class="num">💳</span>카드사 8곳 가맹점번호</div>';
+    var rows = lk.rows || [], i;
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.found && r.no) {
+        var key = s.id + '|' + r.id;
+        var done = !!state.done[key];
+        TEXTS[key] = r.no;
+        h += '<div class="row' + (done ? ' done' : '') + '">' +
+             '<div class="row-main"><div class="lbl">' + esc(r.name) + (r.meta ? ' · ' + esc(r.meta) : '') + '</div>' +
+             '<div class="val">' + esc(r.no) + (r.note ? '<span class="badge">' + esc(r.note) + '</span>' : '') + '</div></div>' +
+             '<button type="button" class="copy" data-copy="' + esc(key) + '">' + (done ? '✓ 복사됨' : '복사') + '</button></div>';
+      } else {
+        h += '<div class="row empty"><div class="row-main"><div class="lbl">' + esc(r.name) + '</div>' +
+             '<div class="val emptyval">— ' + esc(r.meta || '조회 내역 없음') + '</div></div></div>';
+      }
+    }
+    var un = lk.unavailable || [], j;
+    for (j = 0; j < un.length; j++) {
+      var u = un[j];
+      h += '<div class="row empty"><div class="row-main"><div class="lbl">' + esc(u.name) + '</div>' +
+           '<div class="val emptyval">— ' + esc(u.reason || '자동조회 불가') + (u.detail ? ' · ' + esc(u.detail) : '') + '</div></div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function render() {
+    if (!DATA || !DATA.stores || !DATA.stores.length) return;
+    var s = DATA.stores[state.store];
+    if (!s) { state.store = 0; s = DATA.stores[0]; }
+    TEXTS = {};
+
+    var h = '', i;
+    h += '<div class="chips">';
+    for (i = 0; i < DATA.stores.length; i++) {
+      var st = DATA.stores[i];
+      h += '<button type="button" class="chip' + (i === state.store ? ' on' : '') + '" data-store="' + i + '">' +
+           '<span class="dot dot-' + esc(st.status) + '"></span>' + esc(st.name) + '</button>';
+    }
+    h += '</div>';
+
+    h += '<div class="meta">';
+    h += '<span class="mtag tag-st-' + esc(s.status) + '">' + esc(s.statusLabel) + '</span>';
+    h += '<span class="mtag">' + esc(s.task) + '</span>';
+    if (s.verdict) h += '<span class="mtag ' + (s.verdict === '제신고' ? 'tag-re' : 'tag-new') + '">카드 ' + esc(s.verdict) + '</span>';
+    h += '<span class="mtime">기준 ' + esc(DATA.updatedAt) + '</span>';
+    h += '</div>';
+
+    h += '<div class="tabs">' + tabHtml('bf', 'BIZFast') + tabHtml('qv', 'QVAN') + tabHtml('lk', '카드사 번호') + '</div>';
+
+    var p = progressOf(s, state.mode);
+    var pct = p[1] ? Math.round(p[0] / p[1] * 100) : 0;
+    h += '<div class="prog"><div class="prog-txt" id="progTxt">완료 ' + p[0] + ' / ' + p[1] + '</div>' +
+         '<div class="prog-bar"><div class="prog-fill" id="progFill" style="width:' + pct + '%"></div></div></div>';
+
+    h += (state.mode === 'lk') ? lookupHtml(s) : sectionsHtml(s, state.mode);
+    CONTENT.innerHTML = h;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  CONTENT.addEventListener('click', function (ev) {
+    var t = ev.target || ev.srcElement;
+    while (t && t !== CONTENT) {
+      if (t.getAttribute && (t.getAttribute('data-store') != null || t.getAttribute('data-mode') != null ||
+          t.getAttribute('data-copy') != null || t.getAttribute('data-copy-all') != null)) break;
+      t = t.parentNode;
+    }
+    if (!t || t === CONTENT) return;
+    var a;
+
+    a = t.getAttribute('data-store');
+    if (a != null) {
+      state.store = parseInt(a, 10) || 0;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    a = t.getAttribute('data-mode');
+    if (a != null) {
+      state.mode = a;
+      render();
+      return;
+    }
+    a = t.getAttribute('data-copy-all');
+    if (a != null) {
+      var allText = TEXTS[a];
+      copyText(allText, function (ok) {
+        if (!ok) { toast('복사가 안 됐어요. 번호를 길게 눌러 직접 복사해 주세요'); return; }
+        var s = DATA.stores[state.store], rows = (s.lookup && s.lookup.rows) || [], i;
+        for (i = 0; i < rows.length; i++) if (rows[i].found && rows[i].no) state.done[s.id + '|' + rows[i].id] = true;
+        render();
+        toast('8곳 가맹점번호를 복사했어요');
+      });
+      return;
+    }
+    a = t.getAttribute('data-copy');
+    if (a != null) {
+      var text = TEXTS[a];
+      copyText(text, function (ok) {
+        if (!ok) { toast('복사가 안 됐어요. 값을 길게 눌러 직접 복사해 주세요'); return; }
+        state.done[a] = true;
+        var row = t.parentNode;
+        if (row && row.className && row.className.indexOf('row') === 0 && row.className.indexOf('done') < 0) {
+          row.className += ' done';
+        }
+        t.innerHTML = '✓ 복사됨';
+        updateProgress();
+        toast('복사됐어요');
+      });
+    }
+  });
+
+  FORM.addEventListener('submit', function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    unlock();
+    return false;
+  });
+  PIN_INPUT.addEventListener('keydown', function (ev) {
+    var k = ev.keyCode || ev.which;
+    if (k === 13) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      unlock();
+    }
+  });
+  UNLOCK_BTN.addEventListener('click', function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    unlock();
+  });
+  RETRY_BTN.addEventListener('click', function () {
+    setLockMsg('데이터 불러오는 중…', true);
+    loadEnvelope(function (err, env) {
+      if (err) { setLockMsg(err, false); return; }
+      ENC = env; RETRY_BTN.className = 'linkbtn hide'; setLockMsg('', false);
+    });
+  });
+
+  BTN_REFRESH.addEventListener('click', function () {
+    if (!PIN || !DATA || BTN_REFRESH.disabled) return;
+    BTN_REFRESH.disabled = true;
+    BTN_REFRESH.innerHTML = '↻ 불러오는 중…';
+    loadEnvelope(function (err, env) {
+      if (err) {
+        BTN_REFRESH.disabled = false; BTN_REFRESH.innerHTML = '↻ 새로고침';
+        toast(err);
+        return;
+      }
+      decryptEnvelope(env, PIN, function (err2, data) {
+        BTN_REFRESH.disabled = false; BTN_REFRESH.innerHTML = '↻ 새로고침';
+        if (err2) { lockNow('비밀번호가 바뀌었어요. 다시 입력해 주세요'); return; }
+        ENC = env; DATA = data;
+        if (state.store >= DATA.stores.length) state.store = 0;
+        render();
+        toast('새로고침됐어요 · ' + data.updatedAt + ' 기준');
+      });
+    });
+  });
+
+  BTN_LOCK.addEventListener('click', function () { lockNow(''); });
+
+  /* ---------- 시작 ---------- */
+  loadEnvelope(function (err, env) {
+    if (err) {
+      setLockMsg('데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요', false);
+      RETRY_BTN.className = 'linkbtn';
+      return;
+    }
+    ENC = env;
+  });
+})();
+</script>
+</body>
+</html>
