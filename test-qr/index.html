@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>테스트 매장 · 계좌이체 안내</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: #FFF9F2;
+    color: #2B2118;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 390px;
+    background: #FFFFFF;
+    border-radius: 26px;
+    padding: 32px 24px 28px;
+    box-shadow: 0 18px 44px rgba(130, 88, 42, 0.12);
+    border: 1px solid #F3E5D4;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    background: #FFF1DF;
+    color: #B4631E;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .sub {
+    font-size: 14px;
+    color: #7A6857;
+    margin-bottom: 22px;
+  }
+  .acct-box {
+    background: #FFF8EE;
+    border: 1.5px solid #F0D9BC;
+    border-radius: 18px;
+    padding: 20px 16px;
+    margin-bottom: 18px;
+  }
+  .bank {
+    font-size: 15px;
+    font-weight: 700;
+    color: #9A5519;
+    margin-bottom: 8px;
+  }
+  .num {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #241910;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+    word-break: keep-all;
+  }
+  .holder {
+    font-size: 15px;
+    font-weight: 600;
+    color: #5C4B3B;
+  }
+  .btn {
+    width: 100%;
+    height: 58px;
+    border: none;
+    border-radius: 16px;
+    background: #FF7A1A;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 122, 26, 0.28);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.done { background: #1E9E5A; box-shadow: 0 8px 20px rgba(30, 158, 90, 0.24); }
+  .apps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .app-btn {
+    height: 46px;
+    border-radius: 13px;
+    border: 1px solid #EAE0D5;
+    background: #FFFFFF;
+    color: #3A2E23;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-btn:active { background: #F7F2EC; }
+  .toast {
+    margin-top: 12px;
+    min-height: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #B4631E;
+  }
+  .guide {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #877564;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">테스트용 · 실제 계좌 아님</div>
+    <h1>테스트 매장</h1>
+    <p class="sub">아래 버튼을 눌러 계좌번호를 복사해 보세요</p>
+    <div class="acct-box">
+      <div class="bank">NH농협은행</div>
+      <div class="num" id="acct">123-4567-8901-23</div>
+      <div class="holder">예금주 · 홍길동 (테스트)</div>
+    </div>
+    <button class="btn" id="copyBtn" onclick="copyAcct()">계좌번호 1초 복사</button>
+    <div class="apps">
+      <button class="app-btn" onclick="openApp('supertoss://send', '토스')">토스 열기</button>
+      <button class="app-btn" onclick="openApp('kakaopay://send', '카카오페이')">카카오페이 열기</button>
+    </div>
+    <div class="toast" id="toast"></div>
+    <p class="guide">복사 후 쓰시는 은행 앱을 열어<br>붙여넣기 하시면 오타 없이 송금돼요!</p>
+  </div>
+  <script>
+    const ACCT = "123-4567-8901-23";
+    function showToast(msg) {
+      document.getElementById("toast").textContent = msg;
+    }
+    function fallback(t) {
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyAcct(silent) {
+      const btn = document.getElementById("copyBtn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ACCT).catch(() => fallback(ACCT));
+      } else {
+        fallback(ACCT);
+      }
+      if (!silent) {
+        btn.classList.add("done");
+        btn.textContent = "복사 완료! 은행 앱에 붙여넣으세요";
+        showToast("계좌번호가 복사됐어요!");
+        setTimeout(() => {
+          btn.classList.remove("done");
+          btn.textContent = "계좌번호 1초 복사";
+        }, 2800);
+      }
+    }
+    function openApp(scheme, name) {
+      copyAcct(true);
+      showToast(name + " 앱 여는 중… (계좌번호도 자동 복사됐어요)");
+      const started = Date.now();
+      window.location.href = scheme;
+      setTimeout(() => {
+        if (document.visibilityState === "visible" && Date.now() - started < 2200) {
+          showToast(name + " 앱이 안 열리면 평소 쓰시는 은행 앱에 붙여넣어 주세요!");
+        }
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
