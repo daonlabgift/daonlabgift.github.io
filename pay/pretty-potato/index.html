@@ -15,14 +15,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px;
   }
   .card {
     width: 100%;
-    max-width: 390px;
+    max-width: 400px;
     background: #FFFFFF;
     border-radius: 26px;
-    padding: 32px 24px 28px;
+    padding: 26px 20px 24px;
     box-shadow: 0 18px 44px rgba(130, 88, 42, 0.12);
     border: 1px solid #F3E5D4;
     text-align: center;
@@ -31,97 +31,109 @@
     display: inline-block;
     background: #FFF1DF;
     color: #B4631E;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
-    padding: 6px 14px;
+    padding: 5px 13px;
     border-radius: 999px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   h1 {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: -0.5px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .sub {
-    font-size: 14px;
+    font-size: 13.5px;
     color: #7A6857;
-    margin-bottom: 22px;
+    margin-bottom: 16px;
   }
   .acct-box {
     background: #FFF8EE;
     border: 1.5px solid #F0D9BC;
     border-radius: 18px;
-    padding: 20px 16px;
-    margin-bottom: 18px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
   }
   .bank {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: #9A5519;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .num {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: -0.4px;
     color: #241910;
     font-variant-numeric: tabular-nums;
-    margin-bottom: 8px;
-    word-break: keep-all;
+    margin-bottom: 6px;
   }
   .holder {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: #5C4B3B;
   }
-  .btn {
+  .copy-btn {
     width: 100%;
-    height: 58px;
+    height: 52px;
     border: none;
-    border-radius: 16px;
+    border-radius: 15px;
     background: #FF7A1A;
     color: #FFFFFF;
-    font-size: 18px;
+    font-size: 16.5px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(255, 122, 26, 0.28);
+    box-shadow: 0 7px 18px rgba(255, 122, 26, 0.25);
     transition: transform 0.1s ease, background 0.15s ease;
+    margin-bottom: 16px;
   }
-  .btn:active { transform: scale(0.98); }
-  .btn.done { background: #1E9E5A; box-shadow: 0 8px 20px rgba(30, 158, 90, 0.24); }
-  .apps {
+  .copy-btn:active { transform: scale(0.98); }
+  .copy-btn.done { background: #1E9E5A; box-shadow: 0 7px 18px rgba(30, 158, 90, 0.22); }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6E5C4B;
+    margin-bottom: 10px;
+  }
+  .grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
   }
-  .app-btn {
+  .bank-btn {
     height: 46px;
     border-radius: 13px;
     border: 1px solid #EAE0D5;
     background: #FFFFFF;
-    color: #3A2E23;
-    font-size: 14px;
+    color: #2F241B;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 4px;
+    padding: 0 4px;
   }
-  .app-btn:active { background: #F7F2EC; }
+  .bank-btn:active { background: #FFF2E3; border-color: #F0D9BC; transform: scale(0.97); }
+  .bank-btn.toss { background: #F0F6FF; border-color: #CFE2FF; color: #1B64DA; }
+  .bank-btn.kakao { background: #FFF9DB; border-color: #F7E48C; color: #3C1E1E; }
   .toast {
     margin-top: 12px;
-    min-height: 20px;
+    min-height: 19px;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     color: #B4631E;
+    line-height: 1.4;
   }
-  .guide {
+  .notice {
     margin-top: 12px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: #877564;
+    padding-top: 12px;
+    border-top: 1px solid #F3EAE0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #8F7E6D;
   }
 </style>
 </head>
@@ -129,19 +141,29 @@
   <div class="card">
     <div class="badge">계좌이체 안내</div>
     <h1>이쁜감자</h1>
-    <p class="sub">아래 버튼을 눌러 계좌번호를 복사해 주세요</p>
+    <p class="sub">쓰시는 은행을 누르면 계좌 복사 후 앱이 열려요</p>
     <div class="acct-box">
       <div class="bank">NH농협은행</div>
       <div class="num" id="acct">281-02-243406</div>
       <div class="holder">예금주 · 최미숙</div>
     </div>
-    <button class="btn" id="copyBtn" onclick="copyAcct()">계좌번호 1초 복사</button>
-    <div class="apps">
-      <button class="app-btn" onclick="openApp('supertoss://send', '토스')">토스 열기</button>
-      <button class="app-btn" onclick="openApp('kakaopay://send', '카카오페이')">카카오페이 열기</button>
+    <button class="copy-btn" id="copyBtn" onclick="copyAcct(false)">계좌번호 1초 복사</button>
+
+    <div class="sec-title">내 은행 앱 바로 열기</div>
+    <div class="grid">
+      <button class="bank-btn toss" onclick="openApp('supertoss://send', '토스')">토스</button>
+      <button class="bank-btn kakao" onclick="openApp('kakaopay://send', '카카오페이')">카카오페이</button>
+      <button class="bank-btn kakao" onclick="openApp('kakaobank://', '카카오뱅크')">카카오뱅크</button>
+      <button class="bank-btn" onclick="openApp('kbbank://', '국민은행')">KB국민</button>
+      <button class="bank-btn" onclick="openApp('shinhansol://', '신한은행')">신한SOL</button>
+      <button class="bank-btn" onclick="openApp('nhallone://', 'NH농협')">NH농협</button>
+      <button class="bank-btn" onclick="openApp('newsmartbank://', '우리은행')">우리WON</button>
+      <button class="bank-btn" onclick="openApp('hanabank://', '하나은행')">하나은행</button>
+      <button class="bank-btn" onclick="openApp('ibksmart://', 'IBK기업')">IBK기업</button>
     </div>
+
     <div class="toast" id="toast"></div>
-    <p class="guide">복사 후 쓰시는 은행 앱을 열어<br>붙여넣기 하시면 오타 없이 송금돼요!</p>
+    <p class="notice">비밀번호나 인증 정보는 입력받지 않아요.<br>실제 송금은 본인 은행 앱에서 예금주 확인 후 진행해 주세요.</p>
   </div>
   <script>
     const ACCT = "281-02-243406";
@@ -169,7 +191,7 @@
       if (!silent) {
         btn.classList.add("done");
         btn.textContent = "복사 완료! 은행 앱에 붙여넣으세요";
-        showToast("계좌번호가 복사됐어요!");
+        showToast("계좌번호(281-02-243406)가 복사됐어요!");
         setTimeout(() => {
           btn.classList.remove("done");
           btn.textContent = "계좌번호 1초 복사";
@@ -178,12 +200,12 @@
     }
     function openApp(scheme, name) {
       copyAcct(true);
-      showToast(name + " 앱 여는 중… (계좌번호도 자동 복사됐어요)");
+      showToast("계좌 복사 완료! " + name + " 앱 여는 중…");
       const started = Date.now();
       window.location.href = scheme;
       setTimeout(() => {
         if (document.visibilityState === "visible" && Date.now() - started < 2200) {
-          showToast(name + " 앱이 안 열리면 평소 쓰시는 은행 앱에 붙여넣어 주세요!");
+          showToast("계좌번호는 복사돼 있어요! " + name + " 앱을 직접 열어 붙여넣어 주세요.");
         }
       }, 1500);
     }
